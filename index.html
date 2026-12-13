@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Arbeitszeit</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Arbeitszeit">
+<meta name="theme-color" content="#0a2540">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<script>window.AZ_WEB=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061a2e);--card:light-dark(#f4f7fa,#0d2944);--line:light-dark(#dde4ec,#1d3d5e);--ink:light-dark(#0a2540,#eef5fb);--mute:light-dark(#5a6b7e,#93a9c0);--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;--blue:light-dark(#0b6bcb,#8fd3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body,button,input,select,textarea,a{touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.hero{background:var(--sea);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 0 22px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top h1{font-size:17px;font-weight:600;margin:0;color:var(--sky)}
+.icon{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center}
+.years{display:flex;gap:6px;overflow-x:auto;margin:12px 0 6px;scrollbar-width:none}
+.years button{flex:none;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid rgba(143,211,255,.35);background:none;color:#cfe9ff;font-weight:600}
+.years button[aria-pressed=true]{background:var(--sky);color:var(--sea);border-color:var(--sky)}
+.big{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:8px 0 0}
+.big small{display:block;font-size:14px;color:var(--sky)}
+.big .bl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
+.big b{display:block;font-weight:300;font-size:clamp(34px,10.4vw,72px);line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
+.pct{flex:none;font-size:clamp(15px,4.4vw,22px);font-weight:700;padding:6px 10px;border-radius:12px;line-height:1.1;text-align:center;white-space:nowrap}
+.pct small{display:block;font-size:11px;font-weight:600;color:inherit!important;opacity:.85}
+.pct.up{background:rgba(20,163,127,.22);color:#5fe3b6}.pct.down{background:rgba(255,92,138,.22);color:#ff8fae}.pct:empty{display:none}
+.big span{font-size:14px;color:#cfe9ff}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.trio button{background:rgba(255,255,255,.07);border:0;border-radius:14px;padding:10px 12px;text-align:left;color:#fff;min-height:64px}
+.trio small{display:block;font-size:13px;color:var(--sky)}
+.trio b{display:block;font-size:clamp(15px,4.6vw,19px);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.priv :is(.pct,.num,.big b,.trio b,.w b,.w em,.dh,.dm small,.barl,.sum .row span,.sum .row b,.sum input,.ex b,.ml .r,.ml small,.sh p,.sh input,.sh select,.mhead h2 small,.bt){filter:blur(8px);-webkit-user-select:none;user-select:none}
+#eyeBtn[aria-pressed=true]{background:var(--pink)}
+body.priv .bar i{width:100%!important;opacity:.25}
+.bar{height:8px;background:rgba(255,255,255,.12);border-radius:4px;margin-top:14px;overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--pink);border-radius:4px}
+.barl{display:flex;justify-content:space-between;font-size:13px;color:#cfe9ff;margin-top:6px}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <div class="top">
+   <h1>Arbeitszeit &amp; Lohn</h1>
+   <div style="display:flex;gap:8px"><button class="icon" id="undoBtn" aria-label="Rückgängig" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><i id="undoN"></i></button><button class="icon" id="eyeBtn" aria-label="Zahlen verbergen" aria-pressed="false"></button>
+   <button class="icon" id="setBtn" aria-label="Einstellungen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+  </div>
+  <div class="years" id="years"></div>
+  <button class="big" id="bigBtn"><small id="bigLbl">Jahresbrutto</small><span class="bl"><b class="num" id="bigVal">–</b><span class="pct num" id="pct"></span></span><span id="bigSub">Antippen für alle Monate</span></button>
+  <div class="trio">
+   <button id="tNet"><small id="lNet">Jahresnetto</small><b class="num" id="vNet">–</b></button>
+   <button id="tPrev"><small id="lPrev">Vorjahr brutto</small><b class="num" id="vPrev">–</b></button>
+   <button id="tExtra"><small id="lEx">Sonderzahl.</small><b class="num" id="vExtra">–</b></button>
+  </div>
+  <div class="bar"><i id="barI" style="width:0"></i></div>
+  <div class="barl"><span id="barA"></span><span id="barB"></span></div>
+ </div>
+</header>
+
+<style>
+.status{font-size:13px;color:var(--mute);padding:10px 0 0}
+.wid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+@media(min-width:620px){.wid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.w{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;height:100px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:18px;text-align:left;position:relative;color:var(--ink);font:inherit}
+.w small{display:block;font-size:13px;line-height:1.3;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:16px}
+.w b{display:block;font-size:26px;font-weight:700;line-height:1.1;white-space:nowrap}
+.wedit{display:none;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--mute)}.wedit span{flex:1}.editing .wedit{display:flex}
+.editing .wid .w{animation:wig .28s ease-in-out infinite alternate;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}.editing .wid .w:nth-child(even){animation-delay:.14s}.wid .w.drag{animation:none;opacity:.55;outline:3px dashed var(--pink);outline-offset:2px}
+@keyframes wig{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+.w{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.w .chev{position:absolute;top:11px;right:13px;font-size:18px;line-height:1;color:var(--mute);opacity:.6}
+</style>
+<main class="wrap">
+ <div class="status" id="status">Lade Daten…</div>
+ <div class="wedit" id="wedit"><span>Ziehen zum Sortieren · Antippen zum Umbenennen</span><button class="pill" id="wReset">Standard</button><button class="pill p" id="wDone">Fertig</button></div>
+ <section class="wid" id="wid"></section>
+
+<style>
+.mhead{display:flex;align-items:center;gap:8px;position:sticky;top:0;background:var(--bg);padding:12px 0 8px;z-index:3;border-bottom:1px solid var(--line)}
+.mhead h2{flex:1;margin:0;font-size:26px;line-height:1.1;text-align:center;cursor:pointer;border-radius:12px;padding:2px 0}
+.mhead h2:active{background:var(--card)}
+#undoBtn{position:relative}#undoBtn:disabled{opacity:.35}#undoN{position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--pink);color:#fff;font:700 11px/18px system-ui;font-style:normal;text-align:center}#undoN:empty{display:none}
+.kkin{display:flex;align-items:center;gap:8px;grid-column:1/-1;margin-top:6px;font-size:14px;color:var(--mute)}.kkin span:first-child{flex:1}.kkin input{width:120px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px;text-align:right}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--sea);color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+.mhead h2 small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.nav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pill{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.pill.p{background:var(--sea);color:#fff;border-color:var(--sea)}
+:root[data-theme=dark] .pill.p{background:var(--sky);color:var(--sea)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pill.p{background:var(--sky);color:var(--sea)}}
+.days{list-style:none;margin:0;padding:0}
+.d{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:56px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.d.we{opacity:.55}
+.d.today{background:light-dark(#fff1f5,#2a1630);border-radius:12px}
+.dt{text-align:center;line-height:1.1}
+.dt b{display:block;font-size:20px}
+.dt small{font-size:12px;color:var(--mute)}
+.dm b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm small{color:var(--mute);font-size:13px}
+.dh{text-align:right;font-weight:700;font-size:17px}
+.dh small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:9px;margin-right:4px;color:#fff}
+.empty{color:var(--mute);font-weight:400}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:16px 0 40px}
+.sumhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}.sumhead h3{flex:1;text-align:center;margin:0!important}
+.sum h3{margin:0 0 8px;font-size:18px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.row:last-of-type{border:0}
+.row>span:first-child{flex:1;min-width:0}.row>b,.row>span.num{flex:none;white-space:nowrap}
+.row.t{font-weight:700;font-size:18px;border-top:2px solid var(--ink);border-bottom:0;margin-top:4px;padding-top:8px}
+.fld{display:block;margin-top:12px;font-size:14px;color:var(--mute)}
+.fld input,.fld select,.fld textarea{display:block;width:100%;margin-top:4px;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;color:var(--ink)}
+.ex{display:flex;gap:8px;align-items:center;margin-top:6px}
+.ex span{flex:1}
+.x{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none}
+.pm{display:flex;gap:6px;margin-top:4px}.pm button{flex:none;min-height:46px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700;color:var(--ink)}.pm button[aria-pressed=true][data-sg="+"]{background:#14a37f;border-color:#14a37f;color:#fff}.pm button[aria-pressed=true][data-sg="-"]{background:#ff5c8a;border-color:#ff5c8a;color:#fff}.pm input{margin:0!important;flex:1;text-align:center}
+</style>
+ <section id="month">
+  <div class="mhead">
+   <button class="nav" id="prevM" aria-label="Vormonat">‹</button>
+   <h2 id="mTitle" role="button" tabindex="0" aria-label="Monatsoptionen">–</h2>
+   <button class="nav" id="nextM" aria-label="Nächster Monat">›</button>
+  </div>
+  <div class="tools">
+   <button class="pill p" id="addToday">+ Heute eintragen</button>
+   <button class="pill" id="weekBtn">Wie letzte Woche</button>
+   <button class="pill" id="fillBtn">Leere Werktage füllen</button>
+  </div>
+  <ul class="days" id="days"></ul>
+  <div class="sum" id="sum"></div>
+ </section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(4,16,30,.55);display:none;z-index:20;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+html.lock,html.lock body{overflow:hidden}
+.ov{overscroll-behavior:contain}.sh{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sh{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:8px 18px calc(24px + env(safe-area-inset-bottom))}
+.sh .grab{display:block;width:100%;height:30px;border:0;background:none;padding:0;margin:0 0 4px;position:sticky;top:-8px;z-index:2;cursor:pointer}.sh .grab::after{content:'';display:block;width:48px;height:6px;border-radius:3px;background:var(--mute);opacity:.55;margin:10px auto 0}
+.sh{transition:transform .2s}
+.sh h3{font-size:24px;margin:0 0 4px;line-height:1.1}
+.sh p{margin:4px 0;color:var(--mute);font-size:14px}
+.types{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.types button{min-height:40px;padding:0 12px;border-radius:20px;border:2px solid var(--line);background:none;font-weight:600;font-size:14px}
+.types button[aria-pressed=true]{color:#fff;border-color:transparent}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.step{display:flex;gap:6px;margin-top:4px}
+.step input{margin:0;text-align:center}
+.step button{flex:none;width:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;min-height:46px;font-size:16px}
+.tog input{width:26px;height:26px;accent-color:var(--pink)}
+.act{display:flex;gap:10px;margin-top:20px}
+.act button{flex:1;min-height:50px;border-radius:14px;border:0;font-weight:700;font-size:16px}
+.ok{background:var(--sea);color:#fff}
+:root[data-theme=dark] .ok{background:var(--sky);color:var(--sea)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ok{background:var(--sky);color:var(--sea)}}
+.del{background:var(--card);color:var(--pink);border:1px solid var(--line)!important}
+.ml{list-style:none;padding:0;margin:10px 0 0}
+.ml li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ml li button{all:unset;cursor:pointer;display:contents}
+.ml .bt{height:6px;background:var(--sky);border-radius:3px;margin-top:4px}
+.ml .r{text-align:right}
+.ml small{color:var(--mute);font-size:12px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--line);background:var(--card);font-size:14px}
+textarea{min-height:120px}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+</style>
+<div class="ov" id="ov"><div class="sh" role="dialog" aria-modal="true" id="sh"></div></div>
+
+<script id="seed" type="application/json">{"settings":{"vwl":0.13,"fahrt":9,"vacDays":30,"kontoStart":0,"vacStart":0,"hist":[{"ab":"2023-01","rate":0,"sw":0,"vac":0,"hours":[0,8,8,8,8,6,0]}]},"months":{}}</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>(v||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const eur0=v=>(v||0).toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const nf=v=>(+v||0).toLocaleString('de-DE',{maximumFractionDigits:2});
+const tg=v=>nf(v)+(Math.abs(v)===1?' Tag':' Tage');
+/* Zahlen lesen: versteht 4512,33 · 4.512,33 · 4.512 · 4512.33 */
+const num=v=>{if(typeof v==='number')return isFinite(v)?v:0;let s=String(v??'').replace(/[−–]/g,'-').replace(/[\s€]/g,'');
+ if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+ const n=parseFloat(s);return isNaN(n)?0:n};
+/* Reparatur: Beträge, die früher mit Tausenderpunkt falsch gelesen wurden (z. B. 4.512,33 → 4,512) */
+function repair(ms){for(const k in ms){const m=ms[k];
+  /* Tage, die als Liste gespeichert wurden ("[21, 22]"), in einzelne Tage aufteilen */
+  if(m&&m.days)for(const dk of Object.keys(m.days))if(!/^\d+$/.test(dk)){const e=m.days[dk];delete m.days[dk];
+   const dim=new Date(+k.slice(0,4),+k.slice(5,7),0).getDate();
+   for(const x of (dk.match(/\d+/g)||[]).map(Number))if(x>=1&&x<=dim&&!m.days[x])m.days[x]=clone(e)}for(const f of ['bruttoReal','netto']){const v=m[f];if(typeof v==='number'&&v>0&&v<100){m[f]=Math.round(v*1000*100)/100;m.chk=true}}}return ms}
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const WDL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+const DEF={vwl:0.13,fahrt:9,vacDays:30,vacStart:0,kontoStart:0,swFrom:'2026-12-13'};
+const TY={
+ arbeit:{l:'Arbeit',c:'#0b6bcb',pay:1},
+ werk:{l:'Werkstatt',c:'#3d5a73',pay:1},
+ urlaub:{l:'Urlaub',c:'#14a37f'},
+ unbez:{l:'Unbezahlt',c:'#5b6770'},
+ sw:{l:'Schlechtwetter',c:'#7a5af5'},
+ feiertag:{l:'Feiertag',c:'#e08a00',pay:1},
+ ueber:{l:'Überstunden frei',c:'#0a2540',pay:1},
+ krank:{l:'Krank',c:'#ff5c8a',pay:1},
+ kind:{l:'Kind krank',c:'#c2416b'},
+ frei:{l:'Frei',c:'#8899aa'}
+};
+const now=new Date();
+const pad=n=>String(n).padStart(2,'0');
+const mk=(y,m)=>y+'-'+pad(m+1);
+const SEED=JSON.parse(document.getElementById('seed').textContent);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const mkSettings=o=>{const s={...DEF,...(o||{})};for(const f of ['rate','sw','vac','hours'])delete s[f];s.hist=clone(s.hist&&s.hist.length?s.hist:SEED.settings.hist).sort((a,b)=>a.ab<b.ab?-1:1);return s};
+const strip=ms=>{for(const k in ms){const m=ms[k];if(!m||typeof m!=='object'||!/^\d{4}-\d\d$/.test(k)){delete ms[k];continue}delete m.r;if(!m.days||typeof m.days!=='object')m.days={};if(!Array.isArray(m.extras))m.extras=[]}return ms};
+let S={settings:mkSettings(SEED.settings),months:clone(SEED.months)};
+let curY=now.getFullYear(),curM=now.getMonth(),selY=curY;
+let db=null,uid=null,ready=false,mode='lokal';
+const LS='az-daten-v3';
+const PREF=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Preferences;
+/* Neue Jahre aus der App-Vorlage (z. B. 2023/2024) in gespeicherte Daten übernehmen – eigene Einträge bleiben unangetastet */
+function mergeSeed(){let ch=false;
+ for(const [k,v] of Object.entries(SEED.months))if(!S.months[k]){S.months[k]=clone(v);ch=true}
+const H=S.settings.hist,min=H.reduce((a,e)=>!a||e.ab<a?e.ab:a,null);
+ const add=SEED.settings.hist.filter(e=>min&&e.ab<min&&!H.some(x=>x.ab===e.ab));
+ if(add.length){S.settings.hist=[...clone(add),...H].sort((a,b)=>a.ab<b.ab?-1:1);ch=true}
+ return ch}
+function adopt(c){if(c&&c.months){S={settings:mkSettings(c.settings),months:repair(strip(c.months))};mergeSeed();return true}return false}
+try{adopt(JSON.parse(localStorage.getItem(LS)||'null'))}catch(e){}
+
+const M=k=>S.months[k]||(S.months[k]={days:{},netto:null,extras:[]});
+const st=()=>S.settings;
+const pmH=(id,v)=>{v=num(v);const neg=v<0;return `<div class="pm" data-pm="${id}"><button type="button" data-sg="+" aria-pressed="${!neg}">+ Plus</button><button type="button" data-sg="-" aria-pressed="${neg}">− Minus</button><input id="${id}" inputmode="decimal" placeholder="0" value="${v?String(Math.abs(v)).replace('.',','):''}"></div>`};
+const pmV=id=>{const w=document.querySelector(`[data-pm="${id}"]`),a=Math.abs(num(w.querySelector('input').value));return w.querySelector('[data-sg="-"]').getAttribute('aria-pressed')==='true'?-a:a};
+const RT=k=>{const H=st().hist;let e=H[0];for(const x of H)if(x.ab<=k)e=x;return e};
+
+/* Werkstatt-Stunden: eigener Wert, sonst alle Stunden wenn der Ort "Werkstatt" ist */
+const werk=d=>d.t==='werk'?num(d.h):d.w!=null&&d.w!==''?num(d.w):(String(d.ort||'').trim().toLowerCase()==='werkstatt'&&d.t==='arbeit'?num(d.h):0);
+let CC={};
+function calc(k){if(CC[k])return CC[k];const r=CC[k]=calcRaw(k);
+ /* Ohne echtes Brutto: errechnet + gelernte Abweichung aus den eigenen Abrechnungen */
+ if(r.real==null&&r.bruttoCalc>0){const L=LB();r.bruttoEst=Math.max(0,r.bruttoCalc-r.swE*(1-L.f)+L.c);r.brutto=r.bruttoEst}
+ return r}
+/* Lernt aus Monaten mit echtem Brutto: typische Abweichung (Median der letzten 12 Monate ohne Schlechtwetter/Sonderzahlung)
+   und welcher Anteil des Schlechtwettergeldes im Abrechnungs-Brutto auftaucht. */
+function LB(){if(CC._lb)return CC._lb;const ks=Object.keys(S.months).filter(k=>{const m=S.months[k];return m&&m.bruttoReal!=null&&m.bruttoReal!==''&&k<=TODAY.slice(0,7)}).sort();
+ const C=ks.map(k=>calc(k)).filter(c=>c.real>0&&c.bruttoCalc>0);
+ const med=a=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y),n=b.length;return n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2};
+ const A=C.filter(c=>c.swH===0&&!c.ex&&c.swCov===0).slice(-12),cc=A.length>=3?med(A.map(c=>c.real-c.bruttoCalc)):0;
+ const B=C.filter(c=>c.swH>=20).slice(-6),ff=B.length>=2?med(B.map(c=>(c.real-(c.bruttoCalc-c.swE)-cc)/c.swE)):1;
+ return CC._lb={c:Math.max(-500,Math.min(500,cc||0)),f:Math.max(0.3,Math.min(1.2,ff==null?1:ff)),n:A.length}}
+function calcRaw(k){
+ const m=S.months[k];const r={h:0,hw:0,swCov:0,swH:0,u:0,lohn:0,swE:0,uE:0,ex:0,brutto:0,vwl:0,fahrt:0,fDays:0,konto:0,netto:null,days:0,kr:0,kk:0,krH:0,ws:0,wsD:0,ub:0,ubD:0,bruttoCalc:0,real:null};
+ if(!m)return r;const s=st(),R=RT(k);
+ const CV=cov();
+ for(const [dd,d] of Object.entries(m.days||{})){
+  const t=TY[d.t];if(!t)continue;
+  if(t.pay)r.h+=num(d.h);
+  if(d.t==='arbeit'||d.t==='werk')r.hw+=num(d.h);
+  const c=CV[k+'-'+pad(+dd)]||0;r.swCov+=c;r.swH+=num(d.sw)-c;
+  if(d.t==='urlaub'){r.u+=d.u?num(d.u):1;if(num(d.ub)){r.ub+=num(d.ub);r.ubD+=0.5}}
+  if(d.t==='unbez'){r.ub+=num(d.h);r.ubD++}
+  if(d.t==='krank'){r.kr++;r.krH+=num(d.h)}
+  if(d.t==='kind')r.kk++;
+  const w=werk(d);if(w){r.ws+=w;r.wsD++}
+  if(d.f){r.fDays++;r.fahrt+=d.f===true?s.fahrt:num(d.f)}
+  r.konto+=num(d.k);
+  if(d.t==='ueber')r.konto-=num(d.h);
+  if(d.t!=='frei')r.days++;
+ }
+ r.lohn=(r.h+r.swCov)*R.rate;r.swE=r.swH*R.sw;r.uE=r.u*R.vac;
+ r.ex=(m.extras||[]).reduce((a,e)=>a+num(e.a),0);
+ r.bruttoCalc=r.lohn+r.swE+r.uE+r.ex;
+ r.real=m.bruttoReal==null||m.bruttoReal===''?null:num(m.bruttoReal);
+ r.brutto=r.real!=null?r.real:r.bruttoCalc;
+ r.vwl=r.hw*s.vwl;  /* VWL nur auf tatsächlich gearbeitete Stunden */
+ r.netto=m.netto==null||m.netto===''?null:num(m.netto);
+ return r;
+}
+function calcY(y){
+ const t={hw:0,swCov:0,brutto:0,netto:0,nM:0,h:0,swH:0,u:0,ex:0,fahrt:0,fDays:0,vwl:0,konto:0,kr:0,kk:0,krH:0,ws:0,wsD:0,ub:0,ubD:0,months:[]};
+ for(let i=0;i<12;i++){const c=calc(mk(y,i));t.months.push(c);
+  t.brutto+=c.brutto;t.h+=c.h;t.swH+=c.swH;t.swCov+=c.swCov;t.hw+=c.hw;t.u+=c.u;t.ex+=c.ex;t.fahrt+=c.fahrt;t.fDays+=c.fDays;t.vwl+=c.vwl;t.konto+=c.konto;t.kr+=c.kr;t.ws+=c.ws;t.wsD+=c.wsD;t.kk+=c.kk;t.krH+=c.krH;t.ub+=c.ub;t.ubD+=c.ubD;
+  if(c.netto!=null){t.netto+=c.netto;t.nM++}}
+ return t;
+}
+/* Urlaub: jeden Monat werden vacDays/12 Tage (2,5) aufgebaut. Resturlaub aus dem Vorjahr wird zuerst
+   verbraucht und verfällt am Jahresende. Eingetragene Urlaubstage (auch geplante) werden sofort abgezogen. */
+const vacMon=()=>num(st().vacDays)/12;
+const vacMonths=y=>{const Y=now.getFullYear();return y<Y?12:y>Y?0:now.getMonth()+1};
+/* Korrekturen laut Abrechnung: {date,set,ts} = Resturlaub am Abend dieses Tages. Die Differenz zur Rechnung
+   wird ab dem Tag dazugerechnet; spätere Einträge (auch an früheren Tagen) rechnen normal weiter. */
+const vacAdjs=()=>(st().vacAdj||[]).filter(a=>a&&/^\d{4}-\d\d-\d\d$/.test(a.date)&&isFinite(num(a.set)));
+function vacTakenTo(yy,date){let t=0;for(let i=0;i<12;i++){const k=mk(yy,i),m=S.months[k];if(m)for(const [d,e] of Object.entries(m.days||{}))if(e.t==='urlaub'&&k+'-'+pad(+d)<=date)t+=e.u?num(e.u):1}return t}
+function vac(y){const s=st(),mon=vacMon(),y0=Math.min(y,...years());let carry=Math.max(0,num(s.vacStart)),o;
+ for(let yy=y0;yy<=y;yy++){let adj=0;const adjs=[];
+  for(const a of vacAdjs().filter(a=>+a.date.slice(0,4)===yy).sort((a,b)=>a.date<b.date?-1:1)){
+   const calc=carry+(+a.date.slice(5,7))*mon+adj-vacTakenTo(yy,a.date),d=num(a.set)-calc;adj+=d;adjs.push({date:a.date,set:num(a.set),delta:d,ts:a.ts})}
+  const own=vacMonths(yy)*mon+adj,full=12*mon+adj,taken=calcY(yy).u,fromCarry=Math.min(taken,carry),fromOwn=taken-fromCarry;
+  o={carry,own,full,months:vacMonths(yy),mon,adj,adjs,taken,fromCarry,fromOwn,carryLeft:carry-fromCarry,ownLeft:own-fromOwn};
+  let pl=0;for(let i=0;i<12;i++){const k=mk(yy,i),m=S.months[k];if(m)for(const [d,e] of Object.entries(m.days||{}))if(e.t==='urlaub'&&k+'-'+pad(+d)>TODAY)pl+=e.u?num(e.u):1}
+  o.planned=pl;
+  const past=yy<now.getFullYear();o.expired=past?o.carryLeft:0;
+  o.rest=(past?0:o.carryLeft)+o.ownLeft;o.restNow=o.rest;
+  carry=Math.max(0,full-fromOwn)}return o}
+/* Wie viele Urlaubstage sind an diesem Tag schon aufgebaut und noch frei? (ohne den Tag selbst) */
+function vacAvail(k,day){const y=+k.slice(0,4),date=k+'-'+pad(day),V=vac(y),carry=V.carry,mon=vacMon();
+ const adjTo=dt=>V.adjs.filter(a=>a.date<dt).reduce((s,a)=>s+a.delta,0);
+ const L=[];for(let i=0;i<12;i++){const kk=mk(y,i),m=S.months[kk];if(m)for(const [d,e] of Object.entries(m.days||{})){const dt=kk+'-'+pad(+d);if(e.t==='urlaub'&&dt!==date)L.push({dt,i,u:e.u?num(e.u):1})}}
+ L.sort((a,b)=>a.dt<b.dt?-1:1);
+ const acc=(i,dt)=>carry+(i+1)*mon+adjTo(dt);let used=L.filter(x=>x.dt<date).reduce((a,x)=>a+x.u,0);
+ let av=acc(+k.slice(5)-1,date)-used;
+ for(const x of L)if(x.dt>date){used+=x.u;av=Math.min(av,acc(x.i,x.dt)-used)}
+ return av}
+/* Überstundenkonto: wird Tag für Tag gerechnet und kann nie unter 0 fallen */
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const TODAY=ymd(now);
+/* Überstundenkonto: Tag für Tag, nie unter 0.
+   "Aktueller Stand" wird als Korrektur-Buchung an dem Tag gespeichert. Spätere Einträge
+   (auch an früheren Tagen) rechnen dadurch immer weiter. */
+/* Überstundenkonto & Schlechtwetter
+   - SW-Stunden gehen vom Konto (voller Lohn), solange Überstunden da sind; erst bei 0 gibt es Schlechtwettergeld.
+   - Gilt für Tage ab s.swFrom und für jeden Tag, der seit diesem Update gespeichert wurde (hat e.ts).
+   - Ein gesetzter Stand (Korrektur) ist der aktuelle Topf: Tage, die DANACH eingetragen werden – auch mit
+     früherem Datum – rechnen von diesem Stand aus (sie werden zeitlich hinter die Korrektur gelegt). */
+function kontoRun(adjs,upto,before,skipPlannedFrei){const s=st(),from=s.swFrom||DEF.swFrom;const ev=[];
+ const L=adjs.reduce((a,b)=>!a||b.date>a.date?b:a,null),Lts=L?num(L.ts):0;
+ const eff=(date,ts)=>L&&date<L.date&&ts>Lts?L.date:date;
+ for(const key of Object.keys(S.months)){const ds=S.months[key].days||{};
+  for(const d of Object.keys(ds)){const e=ds[d],date=key+'-'+pad(+d);let x=num(e.k);if(e.t==='ueber')x-=num(e.h);
+   const rule=date>=from||!!e.ts||(num(e.sw)>0&&x===-num(e.sw)),sw=rule?num(e.sw):0;if(sw&&x===-sw)x=0;
+   if(skipPlannedFrei&&e.t==='ueber'&&eff(date,num(e.ts))>TODAY)continue;
+   if(x||sw)ev.push({date,ef:eff(date,num(e.ts)),x,e,o:0,sw})}}
+ for(const a of adjs)ev.push({date:a.date,ef:a.date,x:0,adj:true,o:-1,set:a.set!=null?num(a.set):null,raw:num(a.adj)});
+ ev.sort((a,b)=>a.ef<b.ef?-1:a.ef>b.ef?1:a.o-b.o||(a.date<b.date?-1:a.date>b.date?1:0));
+ const bEf=before?eff(before,Infinity):null;
+ let k=Math.max(0,num(s.kontoStart)),at=null,today=null,bef=null;const moves=[],cover={};
+ for(const m of ev){if(upto&&at===null&&m.ef>upto)at=k;if(today===null&&m.ef>TODAY)today=k;
+  if(before&&bef===null&&(m.ef>bEf||(m.ef===bEf&&!m.adj&&m.date>=before)))bef=k;
+  if(m.adj){m.x=m.set!=null?m.set-k:m.raw}
+  m.cov=0;if(m.sw){m.cov=Math.min(m.sw,k);k-=m.cov;cover[m.date]=m.cov}
+  k=Math.max(0,k+m.x);m.bal=k;m.dx=m.x-m.cov;if(m.dx||m.adj)moves.push(m)}
+ return{now:today===null?k:today,plan:k,moves,at:at===null?k:at,cover,before:bef===null?k:bef}}
+/* Korrektur = "Stand zu Beginn dieses Tages ist X" */
+const nextDay=d=>{const [y,m,t]=d.split('-').map(Number);return ymd(new Date(y,m-1,t+1))};
+function kontoAdjs(){const s=st();
+ if(s.kontoAdj)return s.kontoAdj;
+ if(s.kontoSet)return[{date:nextDay(s.kontoSet.date),set:num(s.kontoSet.val)}];
+ return[]}
+function konto(){const K=kontoRun(kontoAdjs());K.cur=kontoRun(kontoAdjs(),null,null,true).plan;return K}
+let COV=null;const cov=()=>COV||(COV=konto().cover);
+function kontoTotal(){return konto().now}
+function years(){const Y0=now.getFullYear(),ys=new Set([Y0,Y0-1,curY]);if(now.getMonth()===11)ys.add(Y0+1);for(const k in S.months){const m=S.months[k];if(Object.keys(m.days||{}).length||m.netto!=null||(m.extras||[]).length)ys.add(+k.slice(0,4))}return [...ys].sort((a,b)=>b-a)}
+function orts(){const c={};for(const m of Object.values(S.months))for(const d of Object.values(m.days||{}))if(d.ort)c[d.ort]=(c[d.ort]||0)+1;return Object.keys(c).sort((a,b)=>c[b]-c[a])}
+/* Baustelle für Krank-Tage ohne eigenen Ort: letzter Arbeitstag davor */
+function ortBefore(k,day){const ks=Object.keys(S.months).filter(x=>x<=k).sort().reverse();
+ for(const key of ks){const ds=S.months[key].days||{};for(const i of Object.keys(ds).map(Number).sort((a,b)=>b-a)){if(key===k&&i>=day)continue;const e=ds[i];if(e.ort&&(e.t==='arbeit'||e.t==='sw'))return e.ort}}return ''}
+const ortOf=(k,day,e)=>e.ort||((e.t==='krank'||e.t==='kind')?ortBefore(k,day):'');
+function lastOrt(){const ks=Object.keys(S.months).sort().reverse();for(const k of ks){const ds=S.months[k].days||{};const n=Object.keys(ds).map(Number).sort((a,b)=>b-a);for(const i of n)if(ds[i].ort)return ds[i].ort}return ''}
+
+/* ---------- Render ---------- */
+/* ---------- Feiertage Schleswig-Holstein ---------- */
+const HOL={};
+function holidays(y){if(HOL[y])return HOL[y];const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
+ hh=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-hh-k)%7,m=Math.floor((a+11*hh+22*l)/451),mo=Math.floor((hh+l-7*m+114)/31),da=((hh+l-7*m+114)%31)+1;
+ const E=new Date(y,mo-1,da),add=n=>ymd(new Date(y,E.getMonth(),E.getDate()+n)),r={};
+ r[y+'-01-01']='Neujahr';r[add(-2)]='Karfreitag';r[add(1)]='Ostermontag';r[y+'-05-01']='Tag der Arbeit';r[add(39)]='Christi Himmelfahrt';
+ r[add(50)]='Pfingstmontag';r[y+'-10-03']='Tag der Deutschen Einheit';r[y+'-10-31']='Reformationstag';r[y+'-12-25']='1. Weihnachtstag';r[y+'-12-26']='2. Weihnachtstag';
+ return HOL[y]=r}
+const holName=(y,mi,d)=>holidays(y)[mk(y,mi)+'-'+pad(d)]||'';
+
+/* ---------- Netto-Schätzung (Steuerklasse 1/4, Sozialabgaben 2026, lernt aus echten Abrechnungen) ---------- */
+/* Netto wie in der Lohnabrechnung: Lohnsteuer-Tarif, Beitragssätze und Bemessungsgrenzen des jeweiligen Jahres,
+   Sonderzahlungen als sonstige Bezüge, Schlechtwettergeld steuer- und beitragsfrei. Danach lernt eine kleine
+   Korrektur aus deinen echten Abrechnungen (Median der letzten 12 Monate). */
+const TAR={2023:[10908,15999,62809,979.18,192.59,966.53,9972.98,18307.73],2024:[11784,17005,66760,954.80,181.19,991.21,10636.31,18971.06],
+ 2025:[12096,17443,68480,932.30,176.64,1015.13,10911.92,19246.67],2026:[12348,17799,69878,914.51,173.10,1034.87,11135.63,19470.38]};
+const BBG={2023:[4987.5,7300],2024:[5175,7550],2025:[5512.5,8050],2026:[5812.5,8450]};
+const ZUS={2023:1.6,2024:1.7,2025:2.5,2026:2.9};
+const yC=(o,y)=>o[Math.min(Math.max(y,2023),2026)];
+function estTaxY(x,y){const [g,a,b,p1,p2,c2,c3,c4]=yC(TAR,y);x=Math.floor(Math.max(0,x));if(x<=g)return 0;
+ if(x<=a){const t=(x-g)/1e4;return Math.floor((p1*t+1400)*t)}
+ if(x<=b){const z=(x-a)/1e4;return Math.floor((p2*z+2397)*z+c2)}
+ if(x<=277825)return Math.floor(.42*x-c3);return Math.floor(.45*x-c4)}
+function pvAN(y,m){const k=Math.max(0,Math.min(5,Math.round(num(TX().kids))));
+ if(y<2023||(y===2023&&m<7))return k?1.525:1.875;const b=y>=2025?1.8:1.7;return k?b-0.25*(k-1):b+0.6}
+function svM(G,y,m){const [kb,rb]=yC(BBG,y);return Math.min(G,rb)*(0.093+0.013)+Math.min(G,kb)*(0.073+yC(ZUS,y)/200+pvAN(y,m)/100)}
+function lstY(J,y){const [kb,rb]=yC(BBG,y),rv=Math.min(J,rb*12),kv=Math.min(J,kb*12);
+ let vp=rv*0.093+kv*(0.07+yC(ZUS,y)/200+pvAN(y,6)/100)+(y>=2026?rv*0.013:0);vp=Math.max(vp,Math.min(1900,0.12*J));
+ const t=estTaxY(J-1230-36-vp,y);return TX().kist?t*1.09:t}
+function nettoModel(k,G){if(!G)return 0;const c=calc(k),y=+k.slice(0,4),m=+k.slice(5,7);
+ const sw=Math.min(G,c.swE*LB().f),ex=Math.min(c.ex,Math.max(0,G-sw)),lfd=Math.max(0,G-ex-sw),J=lfd*12;
+ const l=lstY(J,y)/12+(ex?lstY(J+ex,y)-lstY(J,y):0);return lfd+ex-svM(lfd+ex,y,m)-l+sw}
+let NR=null;
+function nettoRatio(){if(CC._nr)return CC._nr;const L=[];for(const k of Object.keys(S.months).sort()){const c=calc(k);if(c.netto!=null&&c.netto>100&&c.brutto>500){const d=c.netto-nettoModel(k,c.brutto);if(Math.abs(d)<c.brutto*0.25)L.push(d)}}
+ const last=L.slice(-12).sort((a,b)=>a-b),n=last.length,off=n?(n%2?last[(n-1)/2]:(last[n/2-1]+last[n/2])/2):0;return CC._nr={off,n}}
+const nettoGuess=k=>{const c=calc(k);return c.brutto?Math.max(0,nettoModel(k,c.brutto)+nettoRatio().off):0};
+
+/* ---------- eigene Namen für Kacheln ---------- */
+const WDEF={};
+const wName=(key,def)=>{const n=(st().wNames||{})[key];return n&&String(n).trim()?String(n).trim():def};
+
+/* Brutto eines einzelnen Tages (errechnet) */
+function dayPay(k,dd,e){const t=TY[e.t];if(!t)return 0;const R=RT(k),c=cov()[k+'-'+pad(+dd)]||0,sw=num(e.sw);
+ return (t.pay?num(e.h):0)*R.rate+c*R.rate+(sw-c)*R.sw+(e.t==='urlaub'?(e.u?num(e.u):1)*R.vac:0)}
+/* Brutto vom 1.1. bis einschließlich Tag cd im Monat cm */
+function cumTo(y,cm,cd){let s=0;for(let i=0;i<cm;i++)s+=calc(mk(y,i)).brutto;
+ const k=mk(y,cm),m=S.months[k];if(!m)return s;const dim=new Date(y,cm+1,0).getDate(),last=Math.min(cd,dim);
+ if(last>=dim)return s+calc(k).brutto;
+ for(const [d,e] of Object.entries(m.days||{}))if(+d<=last)s+=dayPay(k,d,e);
+ return s}
+function render(){try{renderInner()}catch(err){console.error(err);try{toast('Kurz neu geladen')}catch(_){}}}
+function renderInner(){COV=null;CC={};NR=null;
+ const Y=calcY(selY),P=calcY(selY-1);
+ $('#years').innerHTML=years().map(y=>`<button aria-pressed="${y===selY}" data-y="${y}">${y}</button>`).join('');
+ $('#bigLbl').textContent='Jahresbrutto '+selY;
+ $('#bigVal').textContent=eur(Y.brutto);
+ {const nR=Y.months.filter(c=>c.real!=null).length,nB=Y.months.filter(c=>c.brutto).length;$('#bigSub').textContent=nB?(nR===nB?'Alles laut Abrechnung':nR+' von '+nB+' Monaten laut Abrechnung, Rest geschätzt'):'Antippen für alle Monate'}
+ /* Vergleich tagesgenau: Jahr bis heute mit Vorjahr bis zum selben Tag */
+ const NY=now.getFullYear();let cm=11,cd=31;
+ if(selY===NY){cm=now.getMonth();cd=now.getDate()}
+ else if(selY>NY){cm=0;cd=1;for(let i=0;i<12;i++){const m=S.months[mk(selY,i)];if(m)for(const d of Object.keys(m.days||{})){if(i>cm||(i===cm&&+d>cd)){cm=i;cd=+d}}}}
+ const a=cumTo(selY,cm,cd),b=cumTo(selY-1,cm,cd);
+ const part=!(cm===11&&cd===31),bis=part?' bis '+cd+'.'+(cm+1)+'.':'';
+ {const el=$('#pct');
+  if(b>0&&a>0){const p=(a-b)/b*100;el.className='pct num '+(p>=0?'up':'down');
+   el.innerHTML=`${p>=0?'▲ +':'▼ '}${p.toLocaleString('de-DE',{maximumFractionDigits:1,minimumFractionDigits:1})} %<small>${part?'zum Vorjahr'+bis:'zum Vorjahr'}</small>`}
+  else{el.className='pct num';el.innerHTML=''}}
+ {let n=0,est=false;Y.months.forEach((c,i)=>{if(c.netto!=null)n+=c.netto;else if(c.brutto){n+=nettoGuess(mk(selY,i));est=true}});
+  $('#vNet').textContent=n?eur0(n):'–';$('#lNet').textContent=wName('hNet','Jahresnetto')+(n&&est?' ≈':'')}$('#lEx').textContent=wName('hEx','Sonderzahl.');
+ $('#lPrev').textContent=wName('hPrev','Brutto '+(selY-1));
+ $('#vPrev').textContent=P.brutto?eur0(P.brutto):'–';
+ $('#vExtra').textContent=Y.ex?eur0(Y.ex):'–';
+ const max=Math.max(a,b,1);
+ $('#barI').style.width=(a/max*100)+'%';
+ {const pc=$('#pct').classList;$('#barI').style.background=pc.contains('down')?'var(--pink)':pc.contains('up')?'#2fcf96':'var(--sky)'}
+ $('#barA').textContent=b?(a>=b?'Vorjahr übertroffen':Math.round(a/b*100)+' % vom Vorjahr')+(part?bis:''):Y.nM+' von 12 Monaten Netto eingetragen';
+ $('#barB').textContent=b?(a>=b?'+'+eur0(a-b):'Noch '+eur0(b-a)):'';
+ renderWid(Y);renderMonth();
+}
+function renderWid(Y){
+ const k=mk(curY,curM),c=calc(k),s=st(),R=RT(k);
+ const V=vac(selY);
+ const swE=Y.months.reduce((a,m)=>a+m.swE,0);
+ const W=[
+  {l:'Stunden '+MON[curM],v:nf(c.h)+' h',e:'',f:'rate'},
+  {l:'Stunden '+selY,v:nf(Y.h)+' h',e:'',id:'jahr'},
+  {l:'Urlaub übrig',v:tg(V.restNow),e:'',id:'urlaub'},
+  {l:'Krank',v:tg(Y.kr),e:'',id:'krank'},
+  {l:'Kind krank',v:tg(Y.kk),e:'',id:'kind'},
+  {l:'Werkstatt',v:nf(Y.ws)+' h',e:'',id:'werk'},
+  {l:'Schlechtwetter',v:nf(Y.swH+Y.swCov)+' h',e:'',id:'sw'},
+  {l:'Überstunden',v:(()=>{const K=konto();return (K.cur>0?'+':'')+nf(K.cur)+' h'})(),e:'',id:'konto'},
+  {l:'Fahrgeld',v:eur0(Y.fahrt),e:'',id:'fahrt'},
+  {l:'VWL',v:eur(Y.vwl),e:'',id:'vwl'},
+  {l:'Verpflegung',v:tg(vma(selY).n),e:'',id:'vma'},
+  {l:'Steuer zurück',v:(()=>{const E=taxEst(selY),r=E.refund;return (E.actual!=null?'':'≈ ')+(r<0?'−':'')+eur0(Math.abs(r))})(),e:'',id:'steuer'}
+ ];
+ const ord=st().wOrder||[],key=w=>w.id||w.f;W.forEach((w,i)=>w._i=i);W.sort((a,b)=>{const ia=ord.indexOf(key(a)),ib=ord.indexOf(key(b));return (ia<0?100+a._i:ia)-(ib<0?100+b._i:ib)});
+ W.forEach(w=>WDEF[key(w)]=w.l);
+ $('#wid').innerHTML=W.map(w=>`<button class="w" data-key="${key(w)}" ${w.id?`data-w="${w.id}"`:`data-f="${w.f}"`}><small>${esc(wName(key(w),w.l))}</small><b class="num">${esc(w.v)}</b><span class="chev" aria-hidden="true">›</span></button>`).join('');
+}
+function renderMonth(){
+ const k=mk(curY,curM),m=M(k),c=calc(k),s=RT(k);
+ const dim=new Date(curY,curM+1,0).getDate();
+ $('#mTitle').innerHTML=`${MON[curM]} ${curY} <span style="font-size:16px;color:var(--mute)">▾</span><small>${nf(c.h)} h · ${eur0(c.brutto)} brutto</small>`;
+ let h='';
+ const CVm=cov();
+ for(let i=1;i<=dim;i++){
+  const dt=new Date(curY,curM,i),wd=dt.getDay(),d=m.days[i];
+  const today=dt.toDateString()===now.toDateString();
+  let mid,right='';
+  if(d){const t=TY[d.t]||TY.frei;
+   const sub=[];if(num(d.sw)){const c0=CVm[k+'-'+pad(i)]||0;sub.push(nf(d.sw)+' h SW'+(c0?' ('+nf(c0)+' h vom Konto)':''))}if(d.f)sub.push('Fahrt'+(d.f===true?'':' '+nf(d.f)+' €'));if(d.t!=='werk'&&werk(d)&&String(d.ort||'').trim().toLowerCase()!=='werkstatt')sub.push(nf(werk(d))+' h Werkstatt');if(num(d.k))sub.push((num(d.k)>0?'+':'')+nf(d.k)+' h Konto');if(d.t==='urlaub'&&num(d.ub))sub.push('+ '+nf(d.ub)+' h unbezahlt');if(d.n)sub.push(d.n);
+   mid=`<b><span class="tag" style="background:${t.c}">${t.l}</span>${esc(ortOf(k,i,d))}</b><small>${esc(sub.join(' · '))}</small>`;
+   const dc=(CVm[k+'-'+pad(i)]||0),dsw=num(d.sw),dEur=(t.pay?num(d.h):0)*s.rate+dc*s.rate+(dsw-dc)*s.sw;
+   if(t.pay&&num(d.h))right=`${nf(d.h)} h<small>${eur0(dEur)}</small>`;
+   else if(d.t==='urlaub')right=`${nf(d.u||1)} T<small>${eur0((d.u||1)*s.vac)}</small>`;
+   else if(d.t==='unbez'&&num(d.h))right=`${nf(d.h)} h<small>unbezahlt</small>`;
+   else if(dsw)right=`<small>${eur0(dEur)}</small>`;
+  }else{const hn=holName(curY,curM,i);mid=hn?`<b class="empty"><span class="tag" style="background:${TY.feiertag.c};opacity:.6">Feiertag</span>${esc(hn)}</b>`:`<b class="empty">${wd===0||wd===6?'':'Nicht eingetragen'}</b>`}
+  h+=`<li><button class="d${wd===0||wd===6?' we':''}${today?' today':''}" data-d="${i}"><div class="dt"><b>${i}</b><small>${WD[wd]}</small></div><div class="dm">${mid}</div><div class="dh num">${right}</div></button></li>`;
+ }
+ $('#days').innerHTML=h;
+ const ex=(m.extras||[]).map((e,i)=>`<div class="ex"><span>${esc(e.l)}</span><b class="num">${eur(num(e.a))}</b><button class="x" data-xi="${i}" aria-label="Entfernen">×</button></div>`).join('');
+ $('#sum').innerHTML=`<div class="sumhead"><button class="nav" id="sPrev" aria-label="Vormonat">‹</button><h3>Abrechnung ${MON[curM]} ${curY}</h3><button class="nav" id="sNext" aria-label="Nächster Monat">›</button></div>
+ <div class="row"><span>Arbeit ${nf(c.h)} h × ${nf(s.rate)} €</span><b class="num">${eur(c.h*s.rate)}</b></div>
+ <div class="row"><span>Urlaub ${nf(c.u)} Tage × ${nf(s.vac)} €</span><b class="num">${eur(c.uE)}</b></div>
+${c.ub?` <div class="row"><span>Unbezahlt ${nf(c.ub)} h</span><b class="num">0,00 €</b></div>`:''}
+${c.swCov?` <div class="row"><span>Schlechtwetter über Überstunden ${nf(c.swCov)} h × ${nf(s.rate)} €</span><b class="num">${eur(c.swCov*s.rate)}</b></div>`:''}
+ <div class="row"><span>Schlechtwetter ${nf(c.swH)} h × ${nf(s.sw)} €</span><b class="num">${eur(c.swE)}</b></div>
+ ${c.ex?`<div class="row"><span>Sonderzahlungen</span><b class="num">${eur(c.ex)}</b></div>`:''}
+ <div class="row t"><span>Brutto errechnet</span><span class="num">${eur(c.bruttoCalc)}</span></div>
+ ${c.real==null&&c.bruttoEst!=null&&Math.abs(c.bruttoEst-c.bruttoCalc)>=1?`<div class="row"><span>Erwartet laut deinen Abrechnungen</span><b class="num">≈ ${eur(c.bruttoEst)}</b></div>`:''}
+ <div class="row"><span>VWL</span><span class="num">${eur(c.vwl)}</span></div>
+ <div class="row"><span>Fahrgeld (${c.fDays} Tage)</span><span class="num">${eur(c.fahrt)}</span></div>
+ <div class="tools"><button class="pill" id="rtBtn">Sätze &amp; Stunden ${MON[curM]}: ${nf(s.rate)} €/h · ${s.hours.slice(1,6).map(nf).join('/')} h</button></div>
+ <div class="two" style="margin-top:4px"><label class="fld">Brutto laut Abrechnung<input id="brIn" inputmode="decimal" placeholder="${nf(+c.bruttoCalc.toFixed(2))}" value="${c.real==null?'':esc(String(c.real).replace('.',','))}"></label>
+ <label class="fld">Netto laut Abrechnung<input id="netIn" inputmode="decimal" placeholder="≈ ${c.brutto?nf(Math.round(nettoGuess(k))):'z. B. 3448'}" value="${m.netto==null?'':esc(String(m.netto).replace('.',','))}"></label></div>
+ ${m.netto==null&&c.brutto?`<p class="hint">Netto geschätzt: <b class="num">≈ ${eur(nettoGuess(k))}</b>${nettoRatio().n?` (Lohnsteuer und Sozialabgaben ${curY}, abgeglichen mit deinen letzten ${nettoRatio().n} Abrechnungen)`:''}</p>`:''}
+ ${m.chk?`<p class="hint" style="color:#e08a00;font-weight:600">Brutto/Netto wurden automatisch korrigiert (Tausenderpunkt). Bitte die Cent kurz prüfen.</p>`:''}
+ <p class="hint">${c.real!=null?`Oben zählt das echte Brutto. Abweichung zum errechneten: <b class="num" style="color:${c.real-c.bruttoCalc>=0?'#14a37f':'#ff5c8a'}">${c.real-c.bruttoCalc>=0?'+':'−'}${eur(Math.abs(c.real-c.bruttoCalc))}</b>`:LB().n>=3?`Solange kein echtes Brutto eingetragen ist, zählt oben der erwartete Wert – angepasst an deine letzten Abrechnungen (meist ${LB().c>=0?'+':'−'} ${eur0(Math.abs(LB().c))} zum errechneten).`:'Solange kein echtes Brutto eingetragen ist, zählt oben das errechnete.'}</p>
+ <div style="margin-top:14px;font-size:14px;color:var(--mute)">Sonderzahlungen (Weihnachtsgeld, Urlaubsgeld …)</div>${ex}
+ <div class="tools"><button class="pill" id="addEx">+ Sonderzahlung</button></div>`;
+}
+
+/* ---------- Sheets ---------- */
+const ov=$('#ov'),sh=$('#sh');
+function open(html){ov._t=Date.now();sh.onchange=null;sh.oninput=null;sh.innerHTML='<button class="grab" id="grab" aria-label="Schließen"></button>'+html;sh.style.transform='';sh.style.transition='';ov.classList.add('on');document.documentElement.classList.add('lock');sh.scrollTop=0;const f=sh.querySelector('[autofocus]');if(f)f.focus()}
+function close(){ov.classList.remove('on');document.documentElement.classList.remove('lock');sh.innerHTML='';sh.style.transform='';sh.style.transition='';sh.onclick=null;sh.onchange=null;sh.oninput=null}
+sh.addEventListener('click',e=>{if(e.target.id==='grab'){e.stopImmediatePropagation();close()}},true);
+/* nach unten wischen schließt */
+let ty=null,dy=0;
+sh.addEventListener('touchstart',e=>{ty=(sh.scrollTop<=0&&e.touches.length===1&&!e.target.closest('input,select,textarea,.step,.pm,.types'))?e.touches[0].clientY:null;dy=0},{passive:true});
+sh.addEventListener('touchmove',e=>{if(ty==null)return;dy=e.touches[0].clientY-ty;if(dy>0){sh.style.transition='none';sh.style.transform=`translateY(${dy}px)`}},{passive:true});
+sh.addEventListener('touchend',()=>{if(ty==null)return;sh.style.transition='';if(dy>110)close();else sh.style.transform='';ty=null});
+sh.addEventListener('touchcancel',()=>{ty=null;sh.style.transition='';sh.style.transform=''});
+ov.addEventListener('click',e=>{if(e.target===ov&&Date.now()-(ov._t||0)>450)close()});
+sh.addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(!b)return;for(const x of b.parentNode.querySelectorAll('[data-sg]'))x.setAttribute('aria-pressed',String(x===b))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
+
+const showFfor=t=>!!(TY[t]&&TY[t].pay)&&t!=='werk';
+function editDay(day){
+ if(!ready){toast('Daten werden noch geladen …');return}
+ const k=mk(curY,curM),m=M(k),dt=new Date(curY,curM,day),wd=dt.getDay(),s=st();
+ const old=m.days[day];
+ const HR=RT(k).hours;
+ const HN=holName(curY,curM,day);
+ let d=old?{...old}:HN?{t:'feiertag',h:HR[wd]||8,n:HN}:{t:'arbeit',ort:lastOrt(),h:HR[wd]||8,sw:'',f:true,k:'',n:''};
+ if(!d.ort&&(d.t==='krank'||d.t==='kind'))d.ort=ortBefore(k,day);
+ const fAmt=()=>d.f===true||!d.f?s.fahrt:num(d.f);
+ const os=orts().slice(0,8);
+ let draw=()=>{
+  const t=d.t,showH=TY[t].pay||t==='unbez',showOrt=t==='arbeit'||t==='sw'||t==='krank'||t==='kind',showSw=t==='arbeit'||t==='sw'||t==='krank',showF=!!TY[t].pay&&t!=='werk',showK=t==='arbeit'||t==='werk'||t==='sw'||t==='frei',showW=t==='arbeit'||t==='frei';
+  open(`<h3>${WDL[wd]}, ${day}. ${MON[curM]}</h3><p>${old?'Eintrag bearbeiten':'Neuer Eintrag'}</p>
+  <div class="types">${Object.entries(TY).map(([id,x])=>`<button data-t="${id}" aria-pressed="${t===id}" style="${t===id?'background:'+x.c:''}">${x.l}</button>`).join('')}</div>
+  ${showOrt?`<label class="fld">Baustelle / Ort<input id="fOrt" list="ortList" value="${esc(d.ort)}" autocomplete="off"></label>
+   <datalist id="ortList">${orts().map(o=>`<option value="${esc(o)}">`).join('')}</datalist>
+   ${os.length?`<div class="chips">${os.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}`:''}
+  ${t==='urlaub'?`<p class="hint" style="font-size:15px">Bis hier aufgebaut und frei: <b class="num">${nf(Math.max(0,vacAvail(k,day)))} Tage</b></p><label class="fld">Urlaub<select id="fU"><option value="1"${d.u!=0.5?' selected':''}>Ganzer Tag</option><option value="0.5"${d.u==0.5?' selected':''}>Halber Tag</option></select></label>
+   ${d.u==0.5?`<label class="fld">Rest des Tages unbezahlt (Std.)<div class="step"><button data-st="ub" data-v="-0.25" aria-label="weniger">−</button><input id="fUb" inputmode="decimal" placeholder="0" value="${d.ub!=null&&d.ub!==''?String(d.ub).replace('.',','):''}"><button data-st="ub" data-v="0.25" aria-label="mehr">+</button></div><span class="hint">Wenn du den ganzen Tag frei hast, aber nur noch ½ Tag Urlaub übrig ist.</span></label>`:''}`:''}
+  ${t==='unbez'?`<p class="hint" style="font-size:15px">Unbezahlter Tag (z. B. Betrieb zu und kein Urlaub mehr). Die Stunden werden nicht bezahlt, nur gezählt.</p>`:''}
+  <div class="two">
+   ${showH?`<label class="fld">${t==='unbez'?'Ausgefallene Stunden':'Stunden'}<div class="step"><button data-st="h" data-v="-0.25" aria-label="weniger">−</button><input id="fH" inputmode="decimal" value="${esc(String(d.h??'').replace('.',','))}"><button data-st="h" data-v="0.25" aria-label="mehr">+</button></div></label>`:''}
+   ${showSw?`<label class="fld">Schlechtwetter-Std.<div class="step"><button data-st="sw" data-v="-0.25" aria-label="weniger">−</button><input id="fSw" inputmode="decimal" value="${esc(String(d.sw??'').replace('.',','))}"><button data-st="sw" data-v="0.25" aria-label="mehr">+</button></div></label>`:''}
+  </div>
+  ${showSw||showH?'<div id="swInfo"></div>':''}
+  ${showW?`<label class="fld">davon Werkstatt-Stunden<div class="step"><button data-st="w" data-v="-0.25" aria-label="weniger">−</button><input id="fW" inputmode="decimal" placeholder="–" value="${d.w!=null&&d.w!==''?String(d.w).replace('.',','):''}"><button data-st="w" data-v="0.25" aria-label="mehr">+</button></div><span class="hint">Leer lassen: Bei Ort „Werkstatt“ zählen alle Stunden.</span></label>`:''}
+  ${showF?`<label class="tog">Fahrgeld<input type="checkbox" id="fF"${d.f?' checked':''}></label><label class="fld">Fahrgeld-Betrag (€)<input id="fFa" inputmode="decimal" value="${String(fAmt()).replace('.',',')}"></label>`:''}
+  ${showK?`<div class="fld">Stundenkonto (Plus- oder Minusstunden)${pmH('fK',d.k)}<div id="kAutoInfo"></div></div>`:''}
+  ${t==='kind'?`<label class="fld">Betrag (€) – Kinderkrankengeld<input id="fAmt" inputmode="decimal" placeholder="z. B. 95" value="${d.amt?String(d.amt).replace('.',','):''}"></label>`:''}
+  ${t==='ueber'?`<p class="hint">Die Stunden werden bezahlt und vom Stundenkonto abgezogen.</p>`:''}
+  <label class="fld">Notiz<input id="fN" value="${esc(d.n||'')}"></label>
+  <div class="act">${old?'<button class="del" id="dDel">Löschen</button>':''}<button class="ok" id="dOk">Speichern</button></div>`);
+ };
+ const grab=()=>{const g=id=>sh.querySelector(id);
+  if(g('#fOrt'))d.ort=g('#fOrt').value.trim();
+  if(g('#fH'))d.h=num(g('#fH').value);
+  if(g('#fSw'))d.sw=num(g('#fSw').value)||'';
+  if(g('#fF')){const a=num(g('#fFa').value);d.f=g('#fF').checked?(a&&a!==s.fahrt?a:true):false}
+  if(g('#fK'))d.k=pmV('fK')||'';
+  if(g('#fU'))d.u=num(g('#fU').value);
+  if(g('#fUb'))d.ub=g('#fUb').value.trim()===''?'':num(g('#fUb').value);
+  if(g('#fAmt'))d.amt=num(g('#fAmt').value)||'';
+  if(g('#fW'))d.w=g('#fW').value.trim()===''?'':num(g('#fW').value);
+  if(g('#fN'))d.n=g('#fN').value.trim();
+ };
+ const date=k+'-'+pad(day),from=st().swFrom||DEF.swFrom;
+ if(num(d.sw)&&num(d.k)===-num(d.sw))d.k='';
+ const reg=num(HR[wd]);
+ /* SW automatisch = Regelstunden − gearbeitete Stunden (nur Arbeit), bis man das SW-Feld selbst ändert */
+ let swAuto=d.t==='arbeit'&&(old?num(d.sw)>0&&Math.abs(num(d.sw)-(reg-num(d.h)))<1e-9:!num(d.sw)),swTouched=false;
+ const eu=x=>eur(x);
+ const swToK=()=>{const el=sh.querySelector('#swInfo'),ki=sh.querySelector('#kAutoInfo'),fh=sh.querySelector('#fH'),fs=sh.querySelector('#fSw');
+  const typ=sh.querySelector('.types [aria-pressed="true"]')?.dataset.t||d.t,R=RT(k);
+  if(fs&&swAuto&&typ==='arbeit'&&fh){const v=Math.max(0,reg-num(fh.value));fs.value=v?String(v).replace('.',','):''}
+  const hh=fh&&TY[typ].pay?num(fh.value):0,v=fs?num(fs.value):0;
+  if(!el)return;
+  if(!v&&!hh){el.innerHTML='';if(ki)ki.innerHTML='';return}
+  let c=0,bal=null;if(v){bal=kontoRun(kontoAdjs(),null,date).before;c=Math.min(v,bal)}
+  const rest=v-c,row=(a,b,col)=>`<div class="row"><span${col?` style="color:${col}"`:''}>${a}</span><b class="num">${b}</b></div>`;
+  el.innerHTML=`<div class="sum" style="margin:8px 0 0;padding:10px 14px">
+   ${hh?row(`Gearbeitet ${nf(hh)} h × ${nf(R.rate)} €`,eu(hh*R.rate)):''}
+   ${c?row(`Schlechtwetter ${nf(c)} h vom Konto × ${nf(R.rate)} €`,eu(c*R.rate),'#14a37f'):''}
+   ${rest?row(`Schlechtwetter ${nf(rest)} h × ${nf(R.sw)} €${bal!==null&&bal<=0?' (keine Überstunden)':''}`,eu(rest*R.sw),'#7a5af5'):''}
+   <div class="row t" style="font-size:16px"><span>Tag gesamt</span><span class="num">${eu(hh*R.rate+c*R.rate+rest*R.sw)}</span></div></div>`;
+  if(ki)ki.innerHTML=(c?`<div class="row" style="border:0"><span style="color:#ff5c8a;font-weight:700">− ${nf(c)} h Schlechtwetter (automatisch)</span><span class="num">Konto: ${nf(bal)} → ${nf(bal-c)} h</span></div>`:(v?`<div class="hint">Keine Überstunden auf dem Konto – Schlechtwettergeld wird bezahlt.</div>`:''))};
+ const drawOrig=draw;
+ draw=()=>{drawOrig();
+  sh.oninput=e=>{if(e.target.id==='fSw'){swAuto=false;swTouched=true}
+   if(e.target.id==='fH'&&!swTouched&&!swAuto){const fs=sh.querySelector('#fSw');if(fs&&!num(fs.value))swAuto=true}
+   if(e.target.id==='fSw'||e.target.id==='fH')swToK()};
+  sh.onchange=e=>{if(e.target.id==='fU'){grab();draw()}};
+  swToK()};
+ draw();
+ sh.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t){grab();const nt=b.dataset.t;d.t=nt;
+   if((TY[nt].pay||nt==='unbez')&&!num(d.h))d.h=HR[wd]||8;
+   if(nt==='sw'&&!num(d.sw))d.sw=HR[wd]||8;
+   if(!TY[nt].pay||nt==='werk')d.f=false;draw();return}
+  if(b.dataset.o!=null){sh.querySelector('#fOrt').value=b.dataset.o;return}
+  if(b.dataset.st){const inp=sh.querySelector({h:'#fH',sw:'#fSw',w:'#fW',ub:'#fUb'}[b.dataset.st]);inp.value=String(Math.max(0,num(inp.value)+num(b.dataset.v))).replace('.',',');if(b.dataset.st==='sw'){swAuto=false;swTouched=true}if(b.dataset.st==='h'&&!swTouched&&!swAuto){const fs=sh.querySelector('#fSw');if(fs&&!num(fs.value))swAuto=true}swToK();return}
+  if(b.id==='dOk'){grab();
+   if(d.t==='urlaub'){const av=vacAvail(k,day),need=d.u?num(d.u):1;if(need>av+1e-9){let er=sh.querySelector('#dErr');if(!er){er=document.createElement('p');er.id='dErr';er.style.cssText='color:#ff5c8a;font-weight:700;margin-top:12px';sh.querySelector('.act').before(er)}er.innerHTML=(av>0?`Nur ${nf(av)} Tage aufgebaut – das reicht nicht für ${nf(need)} Tag.`:'Noch kein Urlaub aufgebaut für diesen Tag.')+`<span class="tools" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px">${av>=0.5&&need>0.5?'<button class="pill" id="uHalf">½ Urlaub + Rest unbezahlt</button>':''}<button class="pill" id="uUnb">Ganzer Tag unbezahlt</button></span>`;return}}
+   const c={t:d.t};
+   if(d.ort&&(d.t==='arbeit'||d.t==='sw'||d.t==='krank'||d.t==='kind'))c.ort=d.ort;
+   if(TY[d.t].pay)c.h=num(d.h);
+   if((d.t==='arbeit'||d.t==='sw'||d.t==='krank')&&num(d.sw))c.sw=num(d.sw);
+   if(TY[d.t].pay&&d.t!=='werk'&&d.f)c.f=d.f;
+   if((d.t==='arbeit'||d.t==='werk'||d.t==='sw'||d.t==='frei')&&num(d.k))c.k=num(d.k);
+   if(d.t==='urlaub'){c.u=d.u||1;if(c.u==0.5&&num(d.ub))c.ub=num(d.ub)}
+   if(d.t==='unbez')c.h=num(d.h);
+   if((d.t==='arbeit'||d.t==='frei')&&d.w!==''&&d.w!=null)c.w=num(d.w);
+   if(d.t==='kind'&&num(d.amt))c.amt=num(d.amt);
+   if(d.n)c.n=d.n;
+   /* Zeitstempel bleibt beim Bearbeiten erhalten – sonst würden alte Tage plötzlich nach neuen Regeln (Konto) rechnen */
+   if(old){if(old.ts)c.ts=old.ts}else c.ts=Date.now();
+   if(old&&old.t===c.t&&old.f&&c.f==null&&!showFfor(c.t))c.f=old.f;  /* importiertes Fahrgeld nicht stillschweigend löschen */
+   if(old&&JSON.stringify(old)===JSON.stringify(c)){close();return}
+   m.days[day]=c;save(k);close();render();return}
+  if(b.id==='dDel'){delete m.days[day];save(k);close();render()}
+  if(b.id==='uHalf'){grab();d.u=0.5;d.ub=(HR[wd]||8)/2;draw();return}
+  if(b.id==='uUnb'){grab();d.t='unbez';d.h=HR[wd]||8;draw();return}
+ };
+}
+
+function yearSheet(y){
+ const Y=calcY(y),mx=Math.max(...Y.months.map(c=>c.brutto),1);
+ const ys=years();
+ open(`<h3>${y}: ${eur(Y.brutto)} brutto</h3><p>Netto eingetragen: ${eur(Y.netto)} (${Y.nM} Monate) · ${nf(Y.h)} h · ${nf(Y.swH)} h SW</p><p>Urlaub: ${nf(vac(y).taken)} Tage genommen${vac(y).carry?' – zuerst '+nf(vac(y).fromCarry)+' Resttage aus '+(y-1):''} · ${nf(vac(y).ownLeft)} Tage aus ${y} gehen nach ${y+1}${vac(y).expired?' · '+nf(vac(y).expired)+' verfallen':''}</p>
+ <ul class="ml">${Y.months.map((c,i)=>`<li><button data-gm="${i}" data-gy="${y}"><div><b>${MON[i]}</b><small>${nf(c.h)} h${c.u?' · '+nf(c.u)+' U':''}${c.swH?' · '+nf(c.swH)+' SW':''}${c.ex?' · inkl. '+eur0(c.ex)+' Sonderz.':''}</small><div class="bt" style="width:${c.brutto/mx*100}%"></div></div><div class="r num"><b>${c.brutto?eur0(c.brutto):'–'}</b><small>${c.real!=null?'brutto ✓':'brutto ≈'}</small></div><div class="r num"><b>${c.netto!=null?eur0(c.netto):c.brutto?'≈ '+eur0(nettoGuess(mk(y,i))):'–'}</b><small>${c.netto!=null?'netto ✓':'netto ≈'}</small></div></button></li>`).join('')}</ul>
+ <p style="margin-top:16px">Alle Jahre</p>
+ <ul class="ml">${ys.map(yy=>{const t=calcY(yy);return `<li><button data-yy="${yy}"><div><b>${yy}</b><small>${nf(t.h)} h</small></div><div class="r num"><b>${eur0(t.brutto)}</b><small>brutto</small></div><div class="r num"><b>${t.nM?eur0(t.netto):'–'}</b><small>netto</small></div></button></li>`}).join('')}</ul>
+ <div class="act"><button class="ok" id="cls">Schließen</button></div>`);
+ sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='cls')close();
+  if(b.dataset.yy)yearSheet(+b.dataset.yy);
+  if(b.dataset.gm){curY=+b.dataset.gy;curM=+b.dataset.gm;close();render();$('#month').scrollIntoView({behavior:'smooth'})}
+ };
+}
+
+const SF=[
+ ['vacDays','Urlaub pro Monat aufgebaut (Tage)','Standard 2,5 Tage pro Monat = 30 im Jahr'],
+ ['vacStart','Resturlaub vor 2023 (Tage)','Übertrag ins erste Jahr der App'],
+ ['fahrt','Fahrgeld (€ pro Tag)',''],
+ ['vwl','VWL (€ pro Stunde)',''],
+];
+function settings(focus){
+ const s=st();
+ open(`<h3>Einstellungen</h3>
+ <p style="margin-top:12px">Lohnsätze &amp; Stunden – Verlauf</p>
+ <ul class="ml">${[...s.hist].reverse().map(e=>`<li><button data-ab="${e.ab}"><div><b>ab ${MON[+e.ab.slice(5)-1]} ${e.ab.slice(0,4)}</b><small>Mo–Do ${nf(e.hours[1])} h · Fr ${nf(e.hours[5])} h${e.hours[6]?' · Sa '+nf(e.hours[6])+' h':''}</small></div><div class="r num"><b>${nf(e.rate)} €</b><small>pro Stunde</small></div><div class="r num"><b>${nf(e.sw)} / ${eur0(e.vac)}</b><small>SW / Urlaubstag</small></div></button></li>`).join('')}</ul>
+ <div class="tools"><button class="pill p" id="newHist">Neue Sätze ab ${MON[now.getMonth()]} ${now.getFullYear()}</button></div>
+ <p class="hint">Tipp: Jeden Monat kannst du unten in der Abrechnung über „Sätze &amp; Stunden“ ändern – das gilt dann ab diesem Monat.</p>
+ <p style="margin-top:16px">Erinnerung</p>
+ <label class="tog">Abends erinnern, wenn ein Werktag noch leer ist<input type="checkbox" id="remOn"${s.remind?' checked':''}></label>
+ <label class="fld">Uhrzeit<input id="remT" type="time" value="${esc(s.remindTime||'18:30')}"></label>
+ ${LN()?'':'<p class="hint">Für Erinnerungen braucht die iPhone-App einmalig ein Zusatzmodul (siehe Anleitung im Chat). In der Web-Version gibt es keine Erinnerungen.</p>'}
+ <p style="margin-top:16px">Weitere Einstellungen</p>
+ ${SF.map(([k,l,h])=>k==='kontoStart'?`<div class="fld">${l}${pmH('s_'+k,s[k])}${h?`<span class="hint">${h}</span>`:''}</div>`:`<label class="fld">${l}<input id="s_${k}" inputmode="decimal" value="${esc(String(k==='vacDays'?s[k]/12:s[k]).replace('.',','))}"${focus===k?' autofocus':''}>${h?`<span class="hint">${h}</span>`:''}</label>`).join('')}
+ <div class="act"><button class="ok" id="sOk">Speichern</button></div>
+ <p style="margin-top:22px">Datensicherung</p>
+ <div class="tools"><button class="pill" id="wArr">Widgets anordnen</button><button class="pill" id="wRen">Kacheln umbenennen</button></div>
+ <div class="tools"><button class="pill" id="bkBtn">Automatische Sicherungen</button></div>
+ <div class="tools"><button class="pill p" id="fShare">Sicherung als Datei speichern</button><button class="pill" id="fLoad">Sicherung aus Datei laden</button></div>
+ <input type="file" id="fPick" accept=".json,application/json,text/plain" style="display:none">
+ <p class="hint">${FS()?(fsOk?`Automatische Datei-Sicherung aktiv: Dateien-App › Auf meinem iPhone › Arbeitszeit${fsLast?' (zuletzt '+fsLast.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr)':''}${fsErr?' – Fehler: '+esc(fsErr):''}. Mit „Sicherung als Datei speichern“ legst du eine Kopie in iCloud Drive ab.`:'Datei-Sicherung startet gleich …'):mode==='app'?'Für die automatische Datei-Sicherung braucht die App einmalig ein Zusatzmodul (Anleitung im Chat).':(window.AZ_WEB?'Deine Daten liegen nur auf diesem Gerät. Tippe etwa einmal pro Woche auf „Sicherung als Datei speichern“ und wähle im Teilen-Menü „In Dateien sichern“ › iCloud Drive.':'Mit „Sicherung als Datei speichern“ lädst du eine Kopie herunter.')}</p>
+ <div class="tools"><button class="pill" id="exp">Daten kopieren</button><button class="pill" id="imp">Daten einfügen</button></div>
+ <div id="bk"></div>
+ <p class="hint">Speicherort: ${mode==='cloud'?'in deinem Claude-Konto':mode==='app'?'auf diesem iPhone (in der App)':'nur in diesem Browser'}. Mit „Daten kopieren“ und „Daten einfügen“ ziehst du alles auf ein anderes Gerät um.</p>`);
+ sh.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ab){curY=+b.dataset.ab.slice(0,4);curM=+b.dataset.ab.slice(5)-1;render();rateSheet();return}
+  if(b.id==='bkBtn'){const L=bkList();$('#bk').innerHTML=L.length?`<p class="hint">Stand vom Ende des jeweiligen Tages. Wiederherstellen ersetzt die aktuellen Daten (mit ↶ rückgängig machbar).</p><ul class="ml">${L.map((x,i)=>{const [yy,mm,dd]=x.d.split('-');return `<li><div><b>${+dd}.${+mm}.${yy}</b><small>${Math.round(x.j.length/1024)} KB</small></div><div></div><div class="r"><button class="pill" data-bk="${i}">Wiederherstellen</button></div></li>`}).join('')}</ul>`:'<p class="hint">Noch keine Sicherung vorhanden.</p>';return}
+  if(b.dataset.bk!=null){const x=bkList()[+b.dataset.bk];if(!x)return;try{const o=JSON.parse(x.j);if(!o.months)throw 0;S={settings:mkSettings(o.settings),months:repair(strip(o.months))};saveSettings();for(const k in S.months)save(k);close();render();toast('Sicherung vom '+x.d.split('-').reverse().join('.')+' wiederhergestellt')}catch(_){toast('Sicherung beschädigt')}return}
+  if(b.id==='wRen'){renameSheet();return}
+  if(b.id==='wArr'){close();setEdit(true);$('#wid').scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(b.id==='newHist'){curY=now.getFullYear();curM=now.getMonth();render();rateSheet();return}
+  if(b.id==='sOk'){s.remind=$('#remOn').checked;s.remindTime=$('#remT').value||'18:30';if(s.remind&&LN())LN().requestPermissions().catch(()=>{});
+   for(const [k] of SF)s[k]=k==='kontoStart'?pmV('s_'+k):k==='vacDays'?num(sh.querySelector('#s_'+k).value)*12:num(sh.querySelector('#s_'+k).value);
+   saveSettings();close();render()}
+  if(b.id==='exp'){const txt=JSON.stringify(S);$('#bk').innerHTML='<label class="fld">Sicherung<textarea id="bkT" readonly></textarea></label>';$('#bkT').value=txt;
+   try{await navigator.clipboard.writeText(txt);b.textContent='Kopiert ✓'}catch(_){ $('#bkT').select();b.textContent='Text markiert – kopieren'}}
+  if(b.id==='fShare'){shareBackup();return}
+  if(b.id==='fLoad'){const inp=$('#fPick');inp.value='';inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;const rd=new FileReader();
+    rd.onload=()=>{try{importData(String(rd.result));close();toast('Sicherung geladen (mit ↶ rückgängig)')}catch(_){toast('Das ist keine gültige Sicherung')}};rd.readAsText(f)};inp.click();return}
+  if(b.id==='imp'){$('#bk').innerHTML='<label class="fld">Sicherung hier einfügen<textarea id="bkI"></textarea></label><div class="tools"><button class="pill p" id="impOk">Übernehmen (ersetzt alles)</button></div>'}
+  if(b.id==='impOk'){try{const o=JSON.parse($('#bkI').value);if(!o.months)throw 0;S={settings:mkSettings(o.settings),months:repair(strip(o.months))};mergeSeed();saveSettings();for(const k in S.months)save(k);close();render()}catch(_){b.textContent='Ungültige Daten'}}
+ };
+}
+
+function fillSheet(){
+ if(!ready){toast('Daten werden noch geladen …');return}
+ const k=mk(curY,curM),m=M(k),s=RT(k),dim=new Date(curY,curM+1,0).getDate();
+ const lim=(curY===now.getFullYear()&&curM===now.getMonth())?now.getDate():dim;
+ let n=0;for(let i=1;i<=lim;i++){const wd=new Date(curY,curM,i).getDay();if(!m.days[i]&&s.hours[wd])n++}
+ open(`<h3>Leere Werktage füllen</h3><p>${n} leere Werktage bis ${lim}. ${MON[curM]} werden als Arbeit mit den Standard-Stunden eingetragen. Feiertage werden automatisch als Feiertag eingetragen.</p>
+ <label class="fld">Baustelle / Ort<input id="fo" value="${esc(lastOrt())}" list="ol"></label><datalist id="ol">${orts().map(o=>`<option value="${esc(o)}">`).join('')}</datalist>
+ <label class="tog">Fahrgeld eintragen<input type="checkbox" id="ff" checked></label>
+ <div class="act"><button class="del" id="fc">Abbrechen</button><button class="ok" id="fg"${n?'':' disabled'}>${n} Tage füllen</button></div>`);
+ sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='fc')close();
+  if(b.id==='fg'){const o=$('#fo').value.trim(),f=$('#ff').checked;
+   for(let i=1;i<=lim;i++){const wd=new Date(curY,curM,i).getDay();if(!m.days[i]&&s.hours[wd]){const hn=holName(curY,curM,i);if(hn){m.days[i]={t:'feiertag',h:s.hours[wd],n:hn,ts:Date.now()};continue}const c={t:'arbeit',h:s.hours[wd],ts:Date.now()};if(o)c.ort=o;if(f)c.f=true;m.days[i]=c}}
+   save(k);close();render()}
+ };
+}
+
+/* ---------- Erinnerung (Capacitor Local Notifications) ---------- */
+const LN=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
+let remT=null;
+function scheduleReminders(){clearTimeout(remT);remT=setTimeout(async()=>{const L=LN();if(!L)return;const s=st();
+ try{const ids=[];for(let i=0;i<21;i++)ids.push({id:7000+i});await L.cancel({notifications:ids}).catch(()=>{});
+  if(!s.remind)return;const [hh,mm]=(s.remindTime||'18:30').split(':').map(Number),list=[];
+  for(let i=0;i<21;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,hh,mm);if(d<=new Date())continue;
+   const wd=d.getDay();if(wd===0||wd===6||holName(d.getFullYear(),d.getMonth(),d.getDate()))continue;if(dget(d))continue;
+   list.push({id:7000+i,title:'Arbeitszeit',body:'Heute schon eingetragen? Ein Tipp genügt.',schedule:{at:d,allowWhileIdle:true}})}
+  if(list.length)await L.schedule({notifications:list})}catch(e){}},800)}
+
+/* ---------- Kacheln umbenennen ---------- */
+function renameSheet(only){
+ const HD={hNet:'Jahresnetto',hPrev:'Brutto Vorjahr',hEx:'Sonderzahl.'},all={...HD,...WDEF},keys=only?[only]:Object.keys(all),N=st().wNames||{};
+ open(`<h3>${only?'Kachel umbenennen':'Kacheln umbenennen'}</h3><p>Leer lassen = Standardname.</p>
+ ${keys.map(k=>`<label class="fld">${esc(all[k]||k)}<input data-wn="${k}" placeholder="${esc(all[k]||k)}" value="${esc(N[k]||'')}" maxlength="24" autocomplete="off"></label>`).join('')}
+ <div class="act"><button class="ok" id="wnOk">Speichern</button></div>`);
+ sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='wnOk'){const s=st(),n={...(s.wNames||{})};for(const i of sh.querySelectorAll('[data-wn]')){const v=i.value.trim();if(v)n[i.dataset.wn]=v;else delete n[i.dataset.wn]}s.wNames=n;saveSettings();close();render()}
+ };
+}
+
+/* ---------- Woche wie letzte Woche ---------- */
+const dget=dt=>{const m=S.months[mk(dt.getFullYear(),dt.getMonth())];return m&&m.days?m.days[dt.getDate()]:null};
+function weekSheet(){
+ if(!ready){toast('Daten werden noch geladen …');return}
+ /* Zielwoche: Woche des ersten leeren Werktags (im aktuellen Monat ab heute, sonst ab dem 1.) */
+ const isCur=curY===now.getFullYear()&&curM===now.getMonth(),dim=new Date(curY,curM+1,0).getDate();let start=null;
+ for(let i=isCur?now.getDate():1;i<=dim;i++){const dt=new Date(curY,curM,i),wd=dt.getDay();if(wd>=1&&wd<=5&&!dget(dt)){start=dt;break}}
+ if(!start){if(isCur){const wd0=now.getDay(),dt=new Date(curY,curM,now.getDate()+(wd0===6?2:wd0===0?1:0));start=dt}else{toast('Alle Werktage in diesem Monat sind eingetragen');return}}
+ const mon=new Date(start.getFullYear(),start.getMonth(),start.getDate()-((start.getDay()+6)%7));
+ const plan=[];
+ for(let i=0;i<5;i++){const t=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),src=new Date(t.getFullYear(),t.getMonth(),t.getDate()-7);
+  if(dget(t))continue;const hn=holName(t.getFullYear(),t.getMonth(),t.getDate()),R=RT(mk(t.getFullYear(),t.getMonth())),e=dget(src);
+  if(hn){plan.push({t,c:{t:'feiertag',h:R.hours[t.getDay()],n:hn},txt:'Feiertag · '+hn});continue}
+  if(e&&(e.t==='arbeit'||e.t==='werk')){const c={t:e.t,h:num(e.h)||R.hours[t.getDay()]};if(e.ort)c.ort=e.ort;if(e.f)c.f=e.f;if(e.w!=null&&e.w!=='')c.w=e.w;plan.push({t,c,txt:TY[e.t].l+(e.ort?' · '+e.ort:'')+' · '+nf(c.h)+' h'+(e.f?' · Fahrt':'')})}
+  else{const lo=lastOrt(),c={t:'arbeit',h:R.hours[t.getDay()],f:true};if(lo)c.ort=lo;plan.push({t,c,txt:'Arbeit'+(lo?' · '+lo:'')+' · '+nf(c.h)+' h · Fahrt (Standard)'})}}
+ const f=d=>WD[d.getDay()]+', '+d.getDate()+'.'+(d.getMonth()+1)+'.';
+ open(`<h3>Wie letzte Woche</h3><p>Woche ab ${f(mon)} – leere Tage werden wie in der Vorwoche eingetragen.</p>
+ <ul class="ml">${plan.length?plan.map(x=>`<li><div><b>${f(x.t)}</b><small>${esc(x.txt)}</small></div><div></div><div></div></li>`).join(''):'<li>In dieser Woche ist schon alles eingetragen.</li>'}</ul>
+ <div class="act"><button class="del" id="wkNo">Abbrechen</button><button class="ok" id="wkGo"${plan.length?'':' disabled'}>${plan.length} Tage eintragen</button></div>`);
+ sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='wkNo')close();
+  if(b.id==='wkGo'){const ks=new Set();for(const x of plan){const k=mk(x.t.getFullYear(),x.t.getMonth());M(k).days[x.t.getDate()]={...x.c,ts:Date.now()};ks.add(k)}ks.forEach(k=>save(k));close();render();toast(plan.length+' Tage eingetragen')}
+ };
+}
+
+function addExtra(){
+ const k=mk(curY,curM),m=M(k);
+ open(`<h3>Sonderzahlung ${MON[curM]}</h3>
+ <div class="chips">${['Weihnachtsgeld','Urlaubsgeld','Prämie','Nachzahlung'].map(x=>`<button data-q="${x}">${x}</button>`).join('')}</div>
+ <label class="fld">Bezeichnung<input id="eL" value="Weihnachtsgeld"></label>
+ <label class="fld">Betrag brutto (€)<input id="eA" inputmode="decimal" autofocus></label>
+ <div class="act"><button class="ok" id="eOk">Hinzufügen</button></div>`);
+ sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.q)$('#eL').value=b.dataset.q;
+  if(b.id==='eOk'){const a=num($('#eA').value);if(!a)return;(m.extras=m.extras||[]).push({l:$('#eL').value.trim()||'Sonderzahlung',a});save(k);close();render()}
+ };
+}
+
+const SWF=0.67; /* Schlechtwettergeld-Satz mit Kindern: 67 % vom Stundenlohn */
+function rateSheet(){
+ const k=mk(curY,curM),H=st().hist,R=RT(k),own=H.find(e=>e.ab===k),isFirst=H[0].ab===k;
+ const nxt=H.find(e=>e.ab>k);
+ const F=[['rate','Stundenlohn (€/h)'],['sw','Schlechtwetter (€/h)'],['vac','Urlaubstag (€)']];
+ const v=x=>String(+(+x).toFixed(4)).replace('.',',');
+ open(`<h3>Sätze &amp; Stunden ab ${MON[curM]} ${curY}</h3>
+ <p>${own?'In diesem Monat gibt es eine Änderung.':'Aktuell gilt der Stand ab '+MON[+R.ab.slice(5)-1]+' '+R.ab.slice(0,4)+'.'} Speichern gilt ab ${MON[curM]} ${curY}${nxt?' bis zur nächsten Änderung ('+MON[+nxt.ab.slice(5)-1]+' '+nxt.ab.slice(0,4)+')':''}. Frühere Monate bleiben unverändert.</p>
+ ${F.map(([f,l])=>`<label class="fld">${l}<input id="r_${f}" inputmode="decimal" value="${v(R[f])}"></label>`).join('')}
+ <p class="hint" id="swAutoHint">Schlechtwetter wird automatisch aus dem Stundenlohn berechnet (× 0,67 mit Kindern). Du kannst den Wert trotzdem selbst ändern.</p>
+ <p style="margin-top:14px">Standard-Stunden je Wochentag</p>
+ <div class="two">${[1,2,3,4,5,6,0].map(i=>`<label class="fld">${WDL[i]}<input id="r_h${i}" inputmode="decimal" value="${v(R.hours[i])}"></label>`).join('')}</div>
+ <div class="act">${own&&!isFirst?'<button class="del" id="rDel">Änderung entfernen</button>':''}<button class="ok" id="rOk">Ab ${MON[curM]} speichern</button></div>`);
+ let swMan=Math.abs(num(R.sw)-Math.round(num(R.rate)*SWF*100)/100)>0.011;
+ sh.oninput=e=>{if(e.target.id==='r_sw')swMan=true;if(e.target.id==='r_rate'&&!swMan){const r=num(e.target.value);$('#r_sw').value=r?v(Math.round(r*SWF*100)/100):''}};
+ sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='rOk'){const e2={ab:k,hours:[]};for(const [f] of F)e2[f]=num($('#r_'+f).value);
+   for(let i=0;i<7;i++)e2.hours[i]=num($('#r_h'+i).value);
+   const s=st();s.hist=s.hist.filter(x=>x.ab!==k);s.hist.push(e2);s.hist.sort((a,b)=>a.ab<b.ab?-1:1);
+   saveSettings();close();render()}
+  if(b.id==='rDel'){const s=st();s.hist=s.hist.filter(x=>x.ab!==k);saveSettings();close();render()}
+ };
+}
+function fahrtSheet(){
+ const y=selY,Y=calcY(y),per=Y.months,mx=Math.max(...per.map(c=>c.fahrt),1),s=st();
+ open(`<h3>Fahrgeld ${y}</h3><p><b class="num" style="font-size:20px">${eur(Y.fahrt)}</b> an ${nf(Y.fDays)} Tagen · <b>steuerfrei</b></p>
+ <p class="hint" style="font-size:14px">Je nach Entfernung der Baustelle gibt es 8 € oder 9 € pro Tag (Lehrgänge auch mehr). Das Fahrgeld kommt steuerfrei zusätzlich zu deinem Stundenbrutto.</p>
+ <ul class="ml">${per.map((c,i)=>c.fahrt?`<li><button data-gm="${i}" data-gy="${y}"><div><b>${MON[i]}</b><small>${nf(c.fDays)} Tage · Ø ${nf(Math.round(c.fahrt/c.fDays*100)/100)} €</small><div class="bt" style="width:${c.fahrt/mx*100}%"></div></div><div></div><div class="r num"><b>${eur(c.fahrt)}</b></div></button></li>`:'').join('')||'<li>Noch kein Fahrgeld eingetragen.</li>'}</ul>
+ <label class="fld">Standard pro Tag (€)<input id="fStd" inputmode="decimal" value="${String(s.fahrt).replace('.',',')}"></label>
+ <p class="hint">Bei einem Tag mit anderer Entfernung änderst du den Betrag direkt im Tag.</p>`);
+ sh.onchange=e=>{if(e.target.id==='fStd'){st().fahrt=num(e.target.value);saveSettings();render()}};
+ sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.gm){curY=+b.dataset.gy;curM=+b.dataset.gm;close();render();$('#month').scrollIntoView({behavior:'smooth'})}};
+}
+function vwlSheet(){
+ const y=selY,Y=calcY(y),per=Y.months,s=st(),mx=Math.max(...per.map(c=>c.vwl),1),hw=per.reduce((a,c)=>a+c.hw,0),n=per.filter(c=>c.vwl).length;
+ open(`<h3>VWL ${y}</h3><p><b class="num" style="font-size:20px">${eur(Y.vwl)}</b> · ${nf(hw)} gearbeitete Stunden × ${nf(s.vwl)} €${n?` · Ø ${eur(Y.vwl/n)} im Monat`:''}</p>
+ <p class="hint" style="font-size:14px">Vermögenswirksame Leistungen gibt es nur auf tatsächlich gearbeitete Stunden (Arbeit und Werkstatt) – nicht auf Urlaub, Feiertage, Krank oder Schlechtwetter. Sie kommen zusätzlich zum Stundenlohn und werden normal versteuert.</p>
+ <ul class="ml">${per.map((c,i)=>c.vwl?`<li><button data-gm="${i}" data-gy="${y}"><div><b>${MON[i]}</b><small>${nf(c.hw)} h × ${nf(s.vwl)} €</small><div class="bt" style="width:${c.vwl/mx*100}%"></div></div><div></div><div class="r num"><b>${eur(c.vwl)}</b></div></button></li>`:'').join('')||'<li>Noch keine Stunden.</li>'}</ul>
+ <label class="fld">VWL pro Stunde (€)<input id="vStd" inputmode="decimal" value="${String(s.vwl).replace('.',',')}"></label>`);
+ sh.onchange=e=>{if(e.target.id==='vStd'){st().vwl=num(e.target.value);saveSettings();render();vwlSheet()}};
+ sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.gm){curY=+b.dataset.gy;curM=+b.dataset.gm;close();render();$('#month').scrollIntoView({behavior:'smooth'})}};
+}
+function werkSheet(){
+ const L=[];
+ for(let i=0;i<12;i++){const m=S.months[mk(selY,i)];if(!m)continue;
+  for(const [d,e] of Object.entries(m.days||{})){const w=werk(e);if(w)L.push({i,d:+d,e,w})}}
+ L.sort((a,b)=>a.i-b.i||a.d-b.d);
+ const Y=calcY(selY),per=Y.months.map(c=>c.ws),mx=Math.max(...per,1);
+ open(`<h3>Werkstatt ${selY}</h3><p>${nf(Y.ws)} Stunden an ${nf(Y.wsD)} Tagen</p>
+ <ul class="ml">${per.map((v,i)=>v?`<li><div><b>${MON[i]}</b><div class="bt" style="width:${v/mx*100}%"></div></div><div></div><div class="r num"><b>${nf(v)} h</b></div></li>`:'').join('')}</ul>
+ <p style="margin-top:16px">Einzelne Tage</p>
+ <ul class="ml">${L.length?L.map(x=>`<li><button data-gm="${x.i}" data-gy="${selY}"><div><b>${WD[new Date(selY,x.i,x.d).getDay()]}, ${x.d}. ${MON[x.i]}</b><small>${esc(x.e.ort||x.e.n||'')}</small></div><div></div><div class="r num"><b>${nf(x.w)} h</b></div></button></li>`).join(''):'<li>Keine Werkstatt-Stunden eingetragen.</li>'}</ul>
+ <div class="act"><button class="ok" id="cls">Schließen</button></div>`);
+ sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='cls')close();
+  if(b.dataset.gm){curY=+b.dataset.gy;curM=+b.dataset.gm;close();render();$('#month').scrollIntoView({behavior:'smooth'})}
+ };
+}
+function kontoSheet(){
+ const K=konto(),s=st(),fmt=d=>{const [y,m,t]=d.split('-');return WD[new Date(+y,+m-1,+t).getDay()]+', '+(+t)+'. '+MON[+m-1].slice(0,3)};
+ const yr=selY,inY=K.moves.filter(m=>m.date.startsWith(yr+'-')&&!m.adj);
+ const plus=inY.filter(m=>m.dx>0).reduce((a,m)=>a+m.dx,0),minus=inY.filter(m=>m.dx<0).reduce((a,m)=>a-m.dx,0);
+ const L=K.moves.slice().reverse();let lastM='';
+ const rows=L.map(m=>{const mo=m.date.slice(0,7);let hd='';if(mo!==lastM){lastM=mo;hd=`<li style="border:0;padding:14px 0 2px"><b>${MON[+mo.slice(5)-1]} ${mo.slice(0,4)}</b></li>`}
+  const lbl=m.adj?'Stand korrigiert':esc((m.cov?'Schlechtwetter '+nf(m.cov)+' h vom Konto · ':'')+(m.e.t==='ueber'?'Überstunden frei':(m.e.n||m.e.ort||TY[m.e.t].l)));
+  return hd+`<li><div><b>${fmt(m.date)}</b><small>${lbl}${m.date>TODAY?' · geplant':''}</small></div><div class="r num">${m.adj?'':`<b style="color:${m.dx>0?'#14a37f':'#ff5c8a'}">${m.dx>0?'+':'−'}${nf(Math.abs(m.dx))} h</b>`}</div><div class="r num"><small>Stand</small>${nf(m.bal)} h</div></li>`}).join('');
+ open(`<h3>Überstunden</h3><p>Aktueller Stand: <b class="num">${nf(K.cur)} h</b>${K.plan!==K.cur?' · nach geplanten freien Tagen: '+nf(K.plan)+' h':''}</p>
+ <div class="sum" style="margin:12px 0"><div class="row"><span>${yr} gesammelt</span><b class="num" style="color:#14a37f">+${nf(plus)} h</b></div><div class="row"><span>${yr} genommen</span><b class="num" style="color:#ff5c8a">−${nf(minus)} h</b></div></div>
+ <p style="margin-top:8px">Verlauf</p>
+ <ul class="ml">${rows||'<li>Noch keine Buchungen.</li>'}</ul>
+ <details style="margin-top:18px"><summary style="cursor:pointer;color:var(--mute);min-height:44px;display:flex;align-items:center">Stand korrigieren</summary>
+ <label class="fld">Stunden, die du heute (vor den Einträgen von heute) auf dem Konto hast<input id="kNow" inputmode="decimal" value="${String(K.now).replace('.',',')}"></label>
+ <p class="hint">Wird als Korrektur heute gebucht. Alle Plus- und Minusstunden, die du danach einträgst – auch an früheren Tagen – rechnen weiter.</p>
+ <div class="act"><button class="ok" id="kOk">Stand übernehmen</button></div></details>`);
+ sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='kOk'){const want=Math.max(0,num($('#kNow').value)),others=kontoAdjs().filter(a=>a.date!==TODAY);
+   s.kontoAdj=[...others,{date:TODAY,set:want,ts:Date.now()}];delete s.kontoSet;saveSettings();close();render()}
+ };
+}
+function vacAt(y,date){const V=vac(y),own=(+date.slice(5,7))*V.mon+V.adjs.filter(a=>a.date<=date).reduce((s,a)=>s+a.delta,0);return V.carry+own-vacTakenTo(y,date)}
+function urlaubSheet(){
+ const y=selY,V=vac(y),L=[],ty=+TODAY.slice(0,4),tm=+TODAY.slice(5,7);
+ /* Stand wie auf der Abrechnung = Ende des letzten Monats */
+ const eom=(yy,mm)=>yy+'-'+pad(mm)+'-'+pad(new Date(yy,mm,0).getDate());
+ const abr=y<ty?eom(y,12):y===ty&&tm>1?eom(y,tm-1):null,vDef=abr||TODAY;
+ for(let i=0;i<12;i++){const m=S.months[mk(y,i)];if(!m)continue;
+  for(const [d,e] of Object.entries(m.days||{}))if(e.t==='urlaub')L.push({i,d:+d,u:e.u||1,n:e.n,pl:mk(y,i)+'-'+pad(+d)>TODAY})}
+ L.sort((a,b)=>a.i-b.i||a.d-b.d);
+ const row=(a,b)=>`<div class="row"><span>${a}</span><b class="num">${b}</b></div>`;
+ open(`<h3>Urlaub ${y}</h3><p>${nf(V.rest)} Tage übrig · ${nf(V.taken)} eingetragen${V.planned?` (davon ${nf(V.planned)} geplant)`:''}</p>
+ <div class="sum" style="margin:12px 0">
+  ${V.carry?`<div style="font-weight:700;margin-bottom:4px">Resturlaub aus ${y-1}</div>
+  ${row('Übertrag',nf(V.carry)+' Tage')}${row('davon verbraucht (zuerst)',nf(V.fromCarry)+' Tage')}
+  ${row(V.expired?'verfallen':'offen – verfällt Ende '+y,nf(V.expired||V.carryLeft)+' Tage')}`:''}
+  <div style="font-weight:700;margin:${V.carry?'12px':'0'} 0 4px">Aufgebaut ${y}</div>
+  ${row(`${V.months} Monate × ${nf(V.mon)} Tage`,nf(V.own-V.adj)+' Tage')}${V.adjs.map(a=>row('Korrektur am '+(+a.date.slice(8))+'. '+MON[+a.date.slice(5,7)-1].slice(0,3)+' (Stand '+nf(a.set)+')',(a.delta>=0?'+':'−')+nf(Math.abs(a.delta))+' Tage')).join('')}${row('davon verbraucht',nf(V.fromOwn)+' Tage')}${row('übrig',nf(V.ownLeft)+' Tage')}
+ </div>
+ ${abr&&y===ty?`<div class="sum" style="margin:0 0 12px">${row('Stand Ende '+MON[tm-2]+' (wie auf der Abrechnung)',nf(vacAt(y,abr))+' Tage')}${row('+ '+MON[tm-1]+' schon gutgeschrieben',nf(V.mon)+' Tage')}</div>`:''}
+ <p class="hint">Jeden Monat kommen ${nf(V.mon)} Tage dazu. Du kannst nur Urlaub nehmen, der schon aufgebaut ist. Resturlaub aus dem Vorjahr wird zuerst verbraucht und verfällt am Jahresende; ins nächste Jahr geht nur der Rest aus dem eigenen Jahr.</p>
+ <p style="margin-top:16px">Urlaubstage</p>
+ <ul class="ml">${L.length?L.map(x=>`<li><button data-gm="${x.i}" data-gy="${y}"><div><b>${WD[new Date(y,x.i,x.d).getDay()]}, ${x.d}. ${MON[x.i]}</b><small>${esc([x.pl?'geplant':'',x.n||''].filter(Boolean).join(' · '))}</small></div><div></div><div class="r num">${x.u==0.5?'½ Tag':'1 Tag'}</div></button></li>`).join(''):'<li>Noch kein Urlaub eingetragen.</li>'}</ul>
+ <div class="tools"><button class="pill" id="uSet">Urlaub pro Monat ändern</button></div>
+ <details style="margin-top:18px"${V.adjs.length?' open':''}><summary style="cursor:pointer;color:var(--mute);min-height:44px;display:flex;align-items:center">Stand korrigieren (laut Abrechnung)</summary>
+ <label class="fld">Resturlaub laut Abrechnung (Tage)<input id="vNow" inputmode="decimal" value="${String(Math.round(vacAt(y,vDef)*100)/100).replace('.',',')}"></label>
+ <label class="fld">Stand vom<input id="vDate" type="date" min="${y}-01-01" max="${vDef}" value="${vDef}"></label>
+ <p class="hint">Gilt als Stand am Abend dieses Tages (wie auf der Abrechnung). Danach rechnet die App normal weiter: jeden Monat +${nf(V.mon)} Tage, und Urlaub, den du nach diesem Tag geplant hast, wird noch abgezogen.</p>
+ <div class="act"><button class="ok" id="vOk">Stand übernehmen</button></div>
+ ${V.adjs.length?`<ul class="ml">${V.adjs.map(a=>`<li><div><b>${(+a.date.slice(8))}. ${MON[+a.date.slice(5,7)-1]} ${a.date.slice(0,4)}</b><small>Stand ${nf(a.set)} Tage</small></div><div></div><div class="r"><button class="pill" data-vdel="${a.date}">Löschen</button></div></li>`).join('')}</ul>`:''}</details>`);
+ sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='uSet')settings('vacDays');
+  if(b.id==='vOk'){const v=num($('#vNow').value),dt=$('#vDate').value;
+   if(!isFinite(v)||v<0||v>200||!/^\d{4}-\d\d-\d\d$/.test(dt)||dt>TODAY||+dt.slice(0,4)!==y){toast('Bitte gültige Tage und ein Datum in '+y+' (nicht in der Zukunft) eingeben');return}
+   const s=st();s.vacAdj=[...vacAdjs().filter(a=>a.date!==dt),{date:dt,set:Math.round(v*100)/100,ts:Date.now()}];saveSettings();close();render();toast('Urlaubsstand übernommen');return}
+  if(b.dataset.vdel){const s=st();s.vacAdj=vacAdjs().filter(a=>a.date!==b.dataset.vdel);saveSettings();close();render();urlaubSheet();return}
+  if(b.dataset.gm){curY=+b.dataset.gy;curM=+b.dataset.gm;close();render();$('#month').scrollIntoView({behavior:'smooth'})}
+ };
+}
+function swSheet(){
+ const y=selY,Y=calcY(y),per=Y.months,mx=Math.max(...per.map(c=>c.swH+c.swCov),1),swE=per.reduce((a,c)=>a+c.swE,0);
+ open(`<h3>Schlechtwetter ${y}</h3><p>${nf(Y.swH+Y.swCov)} Stunden${Y.swCov?` · davon ${nf(Y.swCov)} h vom Überstundenkonto (voller Lohn)`:''} · ${eur(swE)} Schlechtwettergeld</p>
+ <ul class="ml">${per.map((c,i)=>c.swH+c.swCov?`<li><button data-gm="${i}" data-gy="${y}"><div><b>${MON[i]}</b><small>${nf(RT(mk(y,i)).sw)} €/h${c.swCov?' · '+nf(c.swCov)+' h vom Konto':''}</small><div class="bt" style="width:${(c.swH+c.swCov)/mx*100}%"></div></div><div class="r num"><b>${nf(c.swH+c.swCov)} h</b></div><div class="r num">${eur0(c.swE)}</div></button></li>`:'').join('')||'<li>Keine Schlechtwetter-Stunden.</li>'}</ul>
+ <div class="tools"><button class="pill" id="swSet">Satz ab ${MON[curM]} ändern (${nf(RT(mk(curY,curM)).sw)} €/h)</button></div>`);
+ sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='swSet')rateSheet();
+  if(b.dataset.gm){curY=+b.dataset.gy;curM=+b.dataset.gm;close();render();$('#month').scrollIntoView({behavior:'smooth'})}
+ };
+}
+/* ---------- Verpflegungsmehraufwand ---------- */
+const TAXDEF={kl:1,kist:false,kita:521,kids:2,kitaM:12,wk:0,ins:0,travel:1,vma:14};
+const TX=()=>({...TAXDEF,...(st().tax||{})});
+/* Tage mit mehr als 8 Std. außer Haus: Arbeitsstunden + Fahrzeit (Standard 1 Std.) > 8.
+   Reine Werkstatt-Tage zählen nicht (dort ist die erste Tätigkeitsstätte). */
+function vma(y){const T=TX();let n=0;const per=Array(12).fill(0),L=[];
+ for(let i=0;i<12;i++){const k=mk(y,i),m=S.months[k];if(!m)continue;
+  for(const [d,e] of Object.entries(m.days||{})){if(e.t!=='arbeit')continue;const ws=String(e.ort||'').trim().toLowerCase()==='werkstatt';
+   const tot=num(e.h)+num(T.travel);if(!ws&&tot>8){n++;per[i]++;L.push({i,d:+d,tot,ort:e.ort})}}}
+ return{n,per,eur:n*num(T.vma),L}}
+function vmaSheet(){
+ const y=selY,V=vma(y),T=TX(),mx=Math.max(...V.per,1);
+ open(`<h3>Verpflegung ${y}</h3><p>${nf(V.n)} Tage über 8 Std. außer Haus · ${eur(V.eur)} Verpflegungsmehraufwand (${nf(T.vma)} € pro Tag)</p>
+ <ul class="ml">${V.per.map((v,i)=>v?`<li><div><b>${MON[i]}</b><div class="bt" style="width:${v/mx*100}%"></div></div><div></div><div class="r num"><b>${v} Tage</b><small>${eur0(v*T.vma)}</small></div></li>`:'').join('')||'<li>Noch keine Tage über 8 Stunden.</li>'}</ul>
+ <div class="two"><label class="fld">Fahrzeit pro Tag (Std.)<input data-tx="travel" inputmode="decimal" value="${String(T.travel).replace('.',',')}"></label>
+ <label class="fld">Pauschale pro Tag (€)<input data-tx="vma" inputmode="decimal" value="${String(T.vma).replace('.',',')}"></label></div>
+ <p class="hint">Gezählt wird jeder Arbeitstag, an dem Arbeitszeit + Fahrzeit mehr als 8 Stunden ergibt (z. B. 8 h Arbeit + 1 h Fahrt = 9 h). Reine Werkstatt-Tage zählen nicht, weil die Werkstatt deine feste Arbeitsstätte ist.</p>`);
+ sh.onchange=e=>{const i=e.target.closest('[data-tx]');if(!i)return;const s=st();s.tax={...TX(),[i.dataset.tx]:num(i.value)};saveSettings();render();vmaSheet()};
+}
+/* ---------- Steuer-Schätzung (Grundtarif 2026, Steuerklasse 1/4) ---------- */
+function estTax(x,y){return estTaxY(x,y||2026)}
+function taxRaw(y){const T=TX(),Y=calcY(y),V=vma(y),f=LB().f,swFree=Y.months.reduce((a,c)=>a+Math.min(c.brutto,c.swE*f),0),G=Math.max(0,Y.brutto-swFree);  /* Schlechtwettergeld ist steuerfrei */
+ const vors=G*0.2,base=G-1230-36-vors;                       // so rechnet der Lohnsteuerabzug ungefähr
+ const wk=V.eur+num(T.wk),wkExtra=Math.max(0,wk-1230);
+ const kitaCost=num(T.kita)*num(T.kitaM),kita=Math.min(kitaCost*0.8,4800*Math.max(1,num(T.kids)));
+ const kvpv=G*0.095,insEff=Math.max(0,Math.min(num(T.ins),1900-kvpv));
+ const saExtra=Math.max(0,kita+insEff-36);
+ const zvE=base-wkExtra-saExtra,t0=estTax(base,y),t1=estTax(zvE,y);
+ let refund=t0-t1;if(T.kist)refund*=1.09;
+ return{G,swFree,vors,base,wk,wkExtra,kitaCost,kita,insEff,saExtra,zvE,t0,t1,refund,raw:refund,T,V}}
+/* Tatsächliche Erstattungen laut Steuerbescheid je Jahr (positiv = Erstattung, negativ = Nachzahlung) */
+const taxAct=()=>st().taxActual||{};
+/* Lernen aus den Bescheiden: durchschnittliche Abweichung Bescheid − eigene Schätzung */
+function taxCalib(skipY){const A=taxAct(),d=[];for(const [yy,v] of Object.entries(A)){if(+yy===skipY||v==null||v==='')continue;const r=taxRaw(+yy);if(r.G>0)d.push({y:+yy,diff:num(v)-r.raw})}
+ return{n:d.length,off:d.length?d.reduce((a,x)=>a+x.diff,0)/d.length:0,list:d}}
+function taxEst(y){const E=taxRaw(y),A=taxAct(),act=A[y]!=null&&A[y]!==''?num(A[y]):null,C=taxCalib(y);
+ E.actual=act;E.calib=C;E.refund=act!=null?act:E.raw+C.off;return E}
+function taxSheet(){
+ const y=selY,E=taxEst(y),T=E.T,row=(a,b)=>`<div class="row"><span>${a}</span><b class="num">${b}</b></div>`;
+ const sg=v=>`${v<0?'−':'+'}${eur(Math.abs(v))}`;
+ const head=E.actual!=null
+  ?`<p>Laut Steuerbescheid: <b class="num" style="font-size:20px;color:${E.actual>=0?'#14a37f':'#ff5c8a'}">${E.actual<0?'−':''}${eur(Math.abs(E.actual))}</b></p><p>Meine Schätzung wäre ${eur(E.raw)} gewesen – Abweichung <b class="num">${sg(E.actual-E.raw)}</b>. Daraus lernt die Schätzung für die anderen Jahre.</p>`
+  :`<p>Voraussichtliche Erstattung: <b class="num" style="font-size:20px;color:${E.refund>=0?'#14a37f':'#ff5c8a'}">${E.refund<0?'−':''}${eur(Math.abs(E.refund))}</b></p>${E.calib.n?`<p>Darin: Grundschätzung ${eur(E.raw)} ${sg(E.calib.off)} Korrektur aus deinen Bescheiden (${E.calib.list.map(x=>x.y).join(', ')}).</p>`:'<p>Trag unten ein, was du für ein früheres Jahr wirklich zurückbekommen hast – dann wird die Schätzung genauer.</p>'}`;
+ open(`<h3>Steuer ${y}</h3>${head}
+ <div class="sum" style="margin:12px 0">
+  ${E.swFree?row('Schlechtwettergeld (steuerfrei)','− '+eur(E.swFree)):''}${row(E.swFree?'Steuerpflichtiges Brutto':'Jahresbrutto',eur(E.G))}
+  ${row(`Verpflegungsmehraufwand (${E.V.n} Tage × ${nf(T.vma)} €)`,eur(E.V.eur))}
+  ${num(T.wk)?row('Weitere Werbungskosten',eur(num(T.wk))):''}
+  ${row('Werbungskosten über der Pauschale (1.230 €)',eur(E.wkExtra))}
+  ${row(`Kinderbetreuung 80 % (${eur0(E.kitaCost)} im Jahr)`,eur(E.kita))}
+  ${num(T.ins)?row('Versicherungen (wirksam)',eur(E.insEff)):''}
+  <div class="row t" style="font-size:16px"><span>Zusätzlich abziehbar</span><span class="num">${eur(E.wkExtra+E.saExtra)}</span></div>
+  ${row('Lohnsteuer laut Abzug (geschätzt)',eur(E.t0))}${row('Steuer nach Erklärung (geschätzt)',eur(E.t1))}
+ </div>
+ <div class="fld" style="margin-bottom:6px">Tatsächlich laut Steuerbescheid ${y} (+ Erstattung / − Nachzahlung)${pmH('taAct',E.actual??'')}<span class="hint">Leer lassen, solange der Bescheid noch nicht da ist.</span><div class="tools"><button class="pill p" id="taSave">Bescheid speichern</button>${E.actual!=null?'<button class="pill" id="taDel">Entfernen</button>':''}</div></div>
+ <div class="two">
+  <label class="fld">Steuerklasse<select data-tx="kl"><option value="1"${T.kl==1?' selected':''}>1</option><option value="4"${T.kl==4?' selected':''}>4</option></select></label>
+  <label class="fld">Kirchensteuer<select data-tx="kist"><option value="0"${!T.kist?' selected':''}>nein</option><option value="1"${T.kist?' selected':''}>ja (9 %)</option></select></label>
+  <label class="fld">Kita pro Monat (€)<input data-tx="kita" inputmode="decimal" value="${String(T.kita).replace('.',',')}"></label>
+  <label class="fld">Monate Kita<input data-tx="kitaM" inputmode="decimal" value="${T.kitaM}"></label>
+  <label class="fld">Kinder in Betreuung<input data-tx="kids" inputmode="decimal" value="${T.kids}"></label>
+  <label class="fld">Weitere Werbungskosten (€/Jahr)<input data-tx="wk" inputmode="decimal" value="${String(T.wk).replace('.',',')}"></label>
+  <label class="fld">Versicherungen (€/Jahr)<input data-tx="ins" inputmode="decimal" value="${String(T.ins).replace('.',',')}"></label>
+ </div>
+ <p class="hint">Grobe Schätzung nach dem Steuertarif 2026 für Steuerklasse 1 bzw. 4 (beide rechnen gleich). Kita: Das <b>Essen ist nicht absetzbar</b> – trag am besten nur den Betreuungsbeitrag ohne Essen ein. Fahrtkosten entfallen wegen Firmenwagen. Haftpflicht-, Unfall- und ähnliche Versicherungen wirken sich bei Arbeitnehmern meist nicht aus, weil der Höchstbetrag schon durch Kranken- und Pflegeversicherung ausgeschöpft ist. Kinderfreibeträge, Soli und Sonderfälle sind nicht berücksichtigt – keine Steuerberatung.</p>`);
+ sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=st();
+  if(b.id==='taSave'){const raw=sh.querySelector('#taAct').value.trim();const A={...taxAct()};if(raw==='')delete A[y];else A[y]=pmV('taAct');s.taxActual=A;saveSettings();render();taxSheet()}
+  if(b.id==='taDel'){const A={...taxAct()};delete A[y];s.taxActual=A;saveSettings();render();taxSheet()}};
+ sh.onchange=e=>{const i=e.target.closest('[data-tx]');if(!i)return;const f=i.dataset.tx,v=f==='kist'?i.value==='1':num(i.value);const s=st();s.tax={...TX(),[f]:v};saveSettings();render();taxSheet()};
+}
+function krankSheet(typ){
+ const L=[];let sumH=0,sumE=0;
+ for(let i=0;i<12;i++){const k=mk(selY,i),m=S.months[k];if(!m)continue;const rt=RT(k).rate;
+  for(const [d,e] of Object.entries(m.days||{}))if(e.t===typ){const hh=num(e.h),eu=typ==='krank'?hh*rt:num(e.amt);sumH+=hh;sumE+=eu;L.push({i,d:+d,e,hh,rt,eu})}}
+ L.sort((a,b)=>a.i-b.i||a.d-b.d);
+ const kr=typ==='krank';
+ open(`<h3>${kr?'Krank':'Kind krank'} ${selY}</h3><p>${nf(L.length)} Tage${kr?' · '+nf(sumH)+' h':''} · <span id="kkSum">${eur(sumE)}</span> ${kr?'Lohnfortzahlung':'von der Krankenkasse'}</p>
+ <ul class="ml">${L.length?L.map(x=>`<li><button data-gm="${x.i}" data-gy="${selY}"><div><b>${WD[new Date(selY,x.i,x.d).getDay()]}, ${x.d}. ${MON[x.i]}</b><small>${esc(ortOf(mk(selY,x.i),x.d,x.e)||'–')}</small><small>${kr?nf(x.hh)+' h × '+x.rt.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €/h':esc(x.e.n||'')}</small></div><div></div><div class="r num">${kr?`<b>${x.eu?eur(x.eu):'–'}</b>`:''}</div></button>${kr?'':`<div class="kkin"><span>Von der Krankenkasse</span><input inputmode="decimal" placeholder="0,00" data-kk="${mk(selY,x.i)}|${x.d}" value="${x.eu?String(x.eu).replace('.',','):''}"><span>€</span></div>`}</li>`).join(''):'<li>Keine Tage eingetragen.</li>'}</ul>
+ ${kr?'':'<p class="hint">Trag hier ein, was du von der Krankenkasse bekommen hast. Wird sofort gespeichert.</p>'}
+ <div class="act"><button class="ok" id="cls">Schließen</button></div>`);
+ sh.onclick=e=>{if(e.target.closest('.kkin'))return;const b=e.target.closest('button');if(!b)return;
+  if(b.id==='cls')close();
+  if(b.dataset.gm){curY=+b.dataset.gy;curM=+b.dataset.gm;close();render();$('#month').scrollIntoView({behavior:'smooth'})}
+ };
+ sh.onchange=e=>{const i=e.target.closest('[data-kk]');if(!i)return;const [k,d]=i.dataset.kk.split('|'),day=M(k).days[d];if(!day)return;
+  const v=num(i.value);if(v)day.amt=v;else delete day.amt;save(k);
+  let t=0;for(const x of sh.querySelectorAll('[data-kk]'))t+=num(x.value);$('#kkSum').textContent=eur(t);render()};
+}
+
+const EYE_ON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.9 17.9A10.8 10.8 0 0 1 12 19C5 19 1 12 1 12a19.8 19.8 0 0 1 5.1-5.9M9.9 5.2A10 10 0 0 1 12 5c7 0 11 7 11 7a19.6 19.6 0 0 1-2.2 3.2M14.1 14.1a3 3 0 0 1-4.2-4.2M1 1l22 22"/></svg>';
+function setPriv(on){document.body.classList.toggle('priv',on);const b=$('#eyeBtn');b.innerHTML=on?EYE_OFF:EYE_ON;b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Zahlen anzeigen':'Zahlen verbergen');try{localStorage.setItem('az-priv',on?'1':'0')}catch(e){}}
+let privOn=false;try{privOn=localStorage.getItem('az-priv')==='1'}catch(e){}
+setPriv(privOn);
+$('#eyeBtn').onclick=()=>setPriv(!document.body.classList.contains('priv'));
+
+/* ---------- Events ---------- */
+$('#years').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){selY=+b.dataset.y;if(curY!==selY){curY=selY;curM=selY===now.getFullYear()?now.getMonth():0}render()}});
+$('#bigBtn').onclick=()=>yearSheet(selY);
+$('#tNet').onclick=()=>yearSheet(selY);
+$('#tPrev').onclick=()=>yearSheet(selY-1);
+$('#tExtra').onclick=()=>yearSheet(selY);
+$('#setBtn').onclick=()=>settings();
+/* ---------- Widgets anordnen: lange drücken, dann ziehen ---------- */
+let wEdit=false,lp=null,drag=null,justEdited=false;
+const wid=$('#wid'),mainEl=document.querySelector('main');
+let editIdle=null;
+function setEdit(on){wEdit=on;mainEl.classList.toggle('editing',on);clearTimeout(editIdle);if(on)editIdle=setTimeout(()=>setEdit(false),30000);if(!on&&drag){drag.classList.remove('drag');drag=null}}
+/* Tippen außerhalb der Widgets beendet das Anordnen */
+document.addEventListener('pointerdown',e=>{if(wEdit&&!e.target.closest('#wid,#wedit,#ov'))setEdit(false)},true);
+function saveOrder(){st().wOrder=[...wid.querySelectorAll('.w')].map(x=>x.dataset.key);saveSettings()}
+wid.addEventListener('pointerdown',e=>{const w=e.target.closest('.w');if(!w)return;
+ if(wEdit){drag=w;dragMoved=false;w.classList.add('drag');try{w.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();return}
+ const x0=e.clientX,y0=e.clientY;lp={x0,y0,t:setTimeout(()=>{lp=null;justEdited=true;setTimeout(()=>justEdited=false,700);setEdit(true);if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}},650)}});
+wid.addEventListener('touchmove',()=>{if(lp){clearTimeout(lp.t);lp=null}},{passive:true});
+document.addEventListener('pointermove',e=>{
+ if(lp&&(Math.abs(e.clientX-lp.x0)>8||Math.abs(e.clientY-lp.y0)>8)){clearTimeout(lp.t);lp=null}
+ if(!drag)return;if(e.cancelable)e.preventDefault();
+ const el=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('w')&&x!==drag);
+ if(!el)return;const all=[...wid.children],a=all.indexOf(drag),b=all.indexOf(el);
+ dragMoved=true;if(a<b)el.after(drag);else el.before(drag)});
+let dragMoved=false;
+const endDrag=()=>{if(lp){clearTimeout(lp.t);lp=null}if(drag){const k=drag.dataset.key,mv=dragMoved;drag.classList.remove('drag');drag=null;if(mv)saveOrder();else renameSheet(k)}};
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+wid.addEventListener('contextmenu',e=>e.preventDefault());
+$('#wDone').onclick=()=>setEdit(false);
+$('#wReset').onclick=()=>{delete st().wOrder;saveSettings();render();setEdit(true)};
+$('#wid').addEventListener('click',e=>{if(wEdit||justEdited){justEdited=false;e.preventDefault();e.stopPropagation();return}const b=e.target.closest('[data-f],[data-w]');if(!b)return;if(b.dataset.w==='krank')krankSheet('krank');else if(b.dataset.w==='kind')krankSheet('kind');else if(b.dataset.w==='konto')kontoSheet();else if(b.dataset.w==='urlaub')urlaubSheet();else if(b.dataset.w==='sw')swSheet();else if(b.dataset.w==='werk')werkSheet();else if(b.dataset.w==='jahr')yearSheet(selY);else if(b.dataset.w==='vma')vmaSheet();else if(b.dataset.w==='steuer')taxSheet();else if(b.dataset.w==='fahrt')fahrtSheet();else if(b.dataset.w==='vwl')vwlSheet();else if(b.dataset.f==='rate'||b.dataset.f==='sw')rateSheet();else settings(b.dataset.f)});
+function stepMonth(n,keepSum){const top=keepSum?$('#sum').getBoundingClientRect().top:null;curM+=n;if(curM<0){curM=11;curY--}if(curM>11){curM=0;curY++}render();
+ if(keepSum){const nt=$('#sum').getBoundingClientRect().top;window.scrollBy(0,nt-top)}}
+$('#prevM').onclick=()=>stepMonth(-1);
+$('#nextM').onclick=()=>stepMonth(1);
+$('#sum').addEventListener('click',e=>{if(e.target.id==='sPrev')stepMonth(-1,true);if(e.target.id==='sNext')stepMonth(1,true)});
+/* wischen in der Abrechnung: links = nächster Monat, rechts = Vormonat */
+{let sx=null,sy=0;const el=$('#sum');
+ el.addEventListener('touchstart',e=>{if(e.target.closest('input'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ el.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dy)<45)stepMonth(dx<0?1:-1,true)})}
+$('#days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)editDay(+b.dataset.d)});
+$('#addToday').onclick=()=>{curY=now.getFullYear();curM=now.getMonth();render();editDay(now.getDate())};
+$('#fillBtn').onclick=fillSheet;
+$('#weekBtn').onclick=weekSheet;
+$('#sum').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='addEx')addExtra();
+ if(b.id==='rtBtn')rateSheet();
+ if(b.dataset.xi!=null){const m=M(mk(curY,curM));m.extras.splice(+b.dataset.xi,1);save(mk(curY,curM));render()}});
+$('#sum').addEventListener('change',e=>{if(e.target.id==='brIn'){const k=mk(curY,curM),v=e.target.value.trim();M(k).bruttoReal=v===''?null:num(v);delete M(k).chk;save(k);render();return}if(e.target.id==='netIn'){const k=mk(curY,curM),v=e.target.value.trim();M(k).netto=v===''?null:num(v);save(k);render()}});
+
+/* ---------- Speichern ---------- */
+const timers={};
+function cache(){const j=JSON.stringify(S);try{localStorage.setItem(LS,j)}catch(e){}if(PREF)PREF.set({key:LS,value:j}).catch(()=>{});backup(j)}
+/* Automatische Tages-Sicherung: die letzten 7 Tage bleiben erhalten */
+const BK='az-sicherung';
+function bkList(){try{return JSON.parse(localStorage.getItem(BK)||'[]')}catch(e){return[]}}
+/* ---------- Datei-Sicherung: Dateien-App › Auf meinem iPhone › Arbeitszeit (mit iCloud-Backup des iPhones) ---------- */
+const FS=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem;
+const SHR=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;
+let fsOk=false,fsT=null,fsLast=null,fsErr=null;
+function fileBackup(j){const F=FS();if(!F||!fsOk)return;clearTimeout(fsT);fsT=setTimeout(async()=>{try{
+  const o={directory:'DOCUMENTS',encoding:'utf8',recursive:true};
+  await F.writeFile({...o,path:'Arbeitszeit/Arbeitszeit-aktuell.json',data:j});
+  await F.writeFile({...o,path:'Arbeitszeit/Sicherungen/Arbeitszeit-'+TODAY+'.json',data:j});
+  const r=await F.readdir({path:'Arbeitszeit/Sicherungen',directory:'DOCUMENTS'});
+  const ns=(r.files||[]).map(f=>typeof f==='string'?f:f.name).filter(n=>/^Arbeitszeit-\d{4}-\d\d-\d\d\.json$/.test(n)).sort();
+  for(const n of ns.slice(0,Math.max(0,ns.length-30)))await F.deleteFile({path:'Arbeitszeit/Sicherungen/'+n,directory:'DOCUMENTS'}).catch(()=>{});
+  fsLast=new Date();fsErr=null}catch(e){fsErr=String(e&&e.message||e)}},1500)}
+function markFile(){try{localStorage.setItem('az-lastfile',TODAY)}catch(_){}if(window.AZ_WEB&&mode==='lokal')status(webStatus())}
+function webStatus(){let l=null;try{l=localStorage.getItem('az-lastfile')}catch(_){}
+ const d=l?Math.round((new Date(TODAY)-new Date(l))/864e5):null;
+ return 'Gespeichert auf diesem Gerät'+(d===null||d>7?' · Bitte bald sichern: Zahnrad › Sicherung als Datei speichern ('+(d===null?'noch nie':'zuletzt vor '+d+' Tagen')+')':' · Letzte Sicherung '+(d===0?'heute':d===1?'gestern':'vor '+d+' Tagen'))}
+async function shareBackup(){const j=JSON.stringify(S),name='Arbeitszeit-Sicherung-'+TODAY+'.json',F=FS(),SH=SHR();
+ if(F&&SH){try{const w=await F.writeFile({path:name,data:j,directory:'CACHE',encoding:'utf8'});const uri=w.uri||(await F.getUri({path:name,directory:'CACHE'})).uri;
+   await SH.share({title:'Arbeitszeit Sicherung',url:uri,dialogTitle:'Sicherung speichern'});markFile();return true}catch(e){if(String(e).includes('cancel'))return true;toast('Teilen nicht möglich');return false}}
+ /* Browser/Home-Bildschirm: Teilen-Menü mit Datei (iPhone/iPad: „In Dateien sichern“) */
+ try{const file=new File([j],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Arbeitszeit Sicherung'});markFile();return true}}
+ catch(e){if(e&&e.name==='AbortError')return true}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);markFile();return true}catch(e){toast('Speichern nicht möglich');return false}}
+function importData(txt){const o=JSON.parse(txt);if(!o||!o.months||typeof o.months!=='object')throw new Error('keine Daten');
+ track();S={settings:mkSettings(o.settings),months:repair(strip(o.months))};mergeSeed();saveSettings();for(const k in S.months)save(k);render()}
+function backup(j){fileBackup(j);try{const L=bkList(),d=TODAY;if(L.length&&L[0].d===d){L[0].j=j}else L.unshift({d,j});const keep=L.slice(0,7),s=JSON.stringify(keep);localStorage.setItem(BK,s);if(PREF)PREF.set({key:BK,value:s}).catch(()=>{})}catch(e){}}
+function save(k){scheduleReminders();COV=null;CC={};NR=null;track();cache();if(mode!=='cloud')return;clearTimeout(timers[k]);timers[k]=setTimeout(()=>{
+ db.doc('data/users/'+uid+'/m-'+k).set(S.months[k]||{days:{}}).catch(()=>status('Speichern fehlgeschlagen – lokal gesichert.'))},500)}
+function saveSettings(){scheduleReminders();COV=null;CC={};NR=null;track();cache();if(mode!=='cloud')return;db.doc('data/users/'+uid+'/settings').set(S.settings).catch(()=>{})}
+function status(t){$('#status').textContent=t}
+
+/* ---------- Stabilität: Fehler abfangen, hängende Zustände lösen ---------- */
+window.addEventListener('error',()=>{try{if(ov.classList.contains('on')&&!sh.innerHTML.trim())close();setEdit&&setEdit(false)}catch(_){}});
+window.addEventListener('unhandledrejection',e=>{try{e.preventDefault()}catch(_){}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(ymd(new Date())!==TODAY&&!ov.classList.contains('on')){location.reload();return}try{if(drag){drag.classList.remove('drag');drag=null}sh.style.transform='';render()}catch(_){}}});
+
+/* ---------- Rückgängig (max. 5 Schritte) ---------- */
+let undo=[],lastState=null,trackPending=false,restoring=false;
+function baseline(){lastState=JSON.stringify(S);undo=[];updUndo()}
+function updUndo(){const b=$('#undoBtn');b.disabled=!undo.length;$('#undoN').textContent=undo.length||''}
+function track(){if(restoring||lastState==null||trackPending)return;trackPending=true;const prev=lastState;
+ queueMicrotask(()=>{trackPending=false;const cur=JSON.stringify(S);if(cur!==prev){undo.push(prev);if(undo.length>5)undo.shift();lastState=cur;updUndo()}})}
+function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el)}el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800)}
+function doUndo(){const prev=undo.pop();if(!prev)return;const P=JSON.parse(prev),old=S;restoring=true;
+ S={settings:mkSettings(P.settings),months:P.months};
+ for(const k of new Set([...Object.keys(old.months),...Object.keys(P.months)]))if(JSON.stringify(old.months[k])!==JSON.stringify(P.months[k])){if(!S.months[k])S.months[k]={days:{},netto:null,extras:[]};save(k)}
+ if(JSON.stringify(old.settings)!==JSON.stringify(P.settings))saveSettings();
+ cache();restoring=false;lastState=JSON.stringify(S);updUndo();close();render();toast('Rückgängig gemacht'+(undo.length?' · noch '+undo.length:''))}
+$('#undoBtn').onclick=doUndo;
+/* Beim Antippen eines Feldes den alten Wert markieren, damit die neue Eingabe ihn ersetzt */
+document.addEventListener('focusin',e=>{const i=e.target;if(i.tagName!=='INPUT'||i.type==='checkbox'||i.readOnly)return;
+ const sel=()=>{try{i.setSelectionRange(0,i.value.length)}catch(_){try{i.select()}catch(__){}}};sel();setTimeout(sel,0);setTimeout(sel,60)});
+/* iOS: nach dem Schließen der Tastatur Layout sauber neu setzen, damit nichts verschoben hängen bleibt */
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)window.scrollTo(window.scrollX,window.scrollY)},80));
+
+/* ---------- Monat-Menü ---------- */
+function monthSheet(){
+ const k=mk(curY,curM),m=M(k),c=calc(k),n=Object.keys(m.days||{}).length;
+ open(`<h3>${MON[curM]} ${curY}</h3><p>${n} Einträge · ${nf(c.h)} h · ${eur(c.brutto)} brutto</p>
+ <div class="act" style="flex-direction:column"><button class="del" id="mFill" style="color:var(--ink)">Leere Werktage füllen</button><button class="del" id="mReset">Monat zurücksetzen</button></div>
+ <div id="mConf"></div>`);
+ sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='mFill'){fillSheet();return}
+  if(b.id==='mReset'){$('#mConf').innerHTML=`<div class="sum" style="margin-top:16px"><b>Wirklich alles im ${MON[curM]} ${curY} löschen?</b><p>Alle Tage, Netto und Sonderzahlungen dieses Monats werden auf null gesetzt. Mit dem Pfeil ↶ oben kannst du es rückgängig machen.</p><div class="act"><button class="del" id="mNo">Abbrechen</button><button class="ok" id="mYes" style="background:var(--pink);color:#fff">Zurücksetzen</button></div></div>`;return}
+  if(b.id==='mNo'){$('#mConf').innerHTML='';return}
+  if(b.id==='mYes'){S.months[k]={days:{},netto:null,extras:[]};save(k);close();render();toast(MON[curM]+' zurückgesetzt')}
+ };
+}
+$('#mTitle').addEventListener('click',()=>{if(ready)monthSheet()});
+$('#mTitle').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&ready){e.preventDefault();monthSheet()}});
+
+render();
+
+(async()=>{
+ if(PREF){
+  /* Sofort bedienbar mit den lokalen Daten; den App-Speicher im Hintergrund lesen (max. 3 s warten) */
+  mode='app';ready=true;baseline();status('Gespeichert auf diesem iPhone.');render();scheduleReminders();
+  try{const r=await Promise.race([PREF.get({key:LS}),new Promise(res=>setTimeout(()=>res(null),3000))]);
+   if(r&&r.value&&!undo.length&&r.value!==JSON.stringify(S)){adopt(JSON.parse(r.value));baseline();render()}}catch(e){}
+  fsOk=true;fileBackup(JSON.stringify(S));
+  return}
+ if(!window.claude||!window.claude.use){ready=true;baseline();
+  if(window.AZ_WEB){status(webStatus());try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}}
+  else status('Daten werden in diesem Browser gespeichert.');return}
+ let done=false;
+ const to=setTimeout(()=>{if(done)return;done=true;ready=true;baseline();mode='lokal';status('Offline-Modus: Daten werden nur in diesem Browser gespeichert.')},10000);
+ try{
+  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+  if(!d||!u)throw 0;
+  const id=await u.id();if(!id)throw 0;
+  const snap=await d.collection('data/users/'+id).get();
+  if(done)return;done=true;clearTimeout(to);
+  db=d;uid=id;mode='cloud';
+  const months=clone(SEED.months);let set=null;
+  for(const doc of snap.docs){const v=doc.data();if(doc.id==='settings')set=clone(v);else if(doc.id.startsWith('m-')){const mm=clone(v);delete mm.r;months[doc.id.slice(2)]=mm}}
+  repair(months);
+  S={settings:mkSettings(set||SEED.settings),months};mergeSeed();
+  cache();ready=true;baseline();status('Gespeichert in deinem Konto.');render();
+ }catch(e){if(done)return;done=true;clearTimeout(to);ready=true;baseline();mode='lokal';status('Daten werden in diesem Browser gespeichert.')}
+})();
+/* für automatische Tests */
+try{window.AZ={nettoGuess,LB,mk,get S(){return S},get TODAY(){return TODAY}};window.AZ_go=(y,m)=>{curY=y;curM=m;selY=y;render()}}catch(_){}
+}
+</script>
+</body>
+</html>
