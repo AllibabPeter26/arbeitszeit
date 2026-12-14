@@ -134,6 +134,10 @@ body.priv .bar i{width:100%!important;opacity:.25}
 .row>span:first-child{flex:1;min-width:0}.row>b,.row>span.num{flex:none;white-space:nowrap}
 .row.t{font-weight:700;font-size:18px;border-top:2px solid var(--ink);border-bottom:0;margin-top:4px;padding-top:8px}
 .fld{display:block;margin-top:12px;font-size:14px;color:var(--mute)}
+.mmyy{display:flex;gap:8px}.mmyy select{flex:1;min-width:0}
+input[type=date],input[type=month],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;height:46px;line-height:28px;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left}
+.two>*{min-width:0}
 .fld input,.fld select,.fld textarea{display:block;width:100%;margin-top:4px;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;color:var(--ink)}
 .ex{display:flex;gap:8px;align-items:center;margin-top:6px}
 .ex span{flex:1}
@@ -296,7 +300,7 @@ function calcRaw(k){
  }
  r.lohn=(r.h+r.swCov)*R.rate;r.swE=r.swH*R.sw;r.uE=r.u*R.vac;
  r.ex=(m.extras||[]).reduce((a,e)=>a+num(e.a),0);
- r.bruttoCalc=r.lohn+r.swE+r.uE+r.ex;
+ r.bruttoCalc=r.lohn+r.swE+r.uE+r.ex+r.fahrt;  /* Fahrgeld ist steuerfrei, steht aber im Abrechnungs-Brutto */
  r.real=m.bruttoReal==null||m.bruttoReal===''?null:num(m.bruttoReal);
  r.brutto=r.real!=null?r.real:r.bruttoCalc;
  r.vwl=r.hw*s.vwl;  /* VWL nur auf tatsächlich gearbeitete Stunden */
@@ -415,8 +419,8 @@ function lstY(J,y){const [kb,rb]=yC(BBG,y),rv=Math.min(J,rb*12),kv=Math.min(J,kb
  let vp=rv*0.093+kv*(0.07+yC(ZUS,y)/200+pvAN(y,6)/100)+(y>=2026?rv*0.013:0);vp=Math.max(vp,Math.min(1900,0.12*J));
  const t=estTaxY(J-1230-36-vp,y);return TX().kist?t*1.09:t}
 function nettoModel(k,G){if(!G)return 0;const c=calc(k),y=+k.slice(0,4),m=+k.slice(5,7);
- const sw=Math.min(G,c.swE*LB().f),ex=Math.min(c.ex,Math.max(0,G-sw)),lfd=Math.max(0,G-ex-sw),J=lfd*12;
- const l=lstY(J,y)/12+(ex?lstY(J+ex,y)-lstY(J,y):0);return lfd+ex-svM(lfd+ex,y,m)-l+sw}
+ const fa=Math.min(G,c.fahrt),sw=Math.min(G-fa,c.swE*LB().f),ex=Math.min(c.ex,Math.max(0,G-sw-fa)),lfd=Math.max(0,G-ex-sw-fa),J=lfd*12;
+ const l=lstY(J,y)/12+(ex?lstY(J+ex,y)-lstY(J,y):0);return lfd+ex-svM(lfd+ex,y,m)-l+sw+fa}
 let NR=null;
 function nettoRatio(){if(CC._nr)return CC._nr;const L=[];for(const k of Object.keys(S.months).sort()){const c=calc(k);if(c.netto!=null&&c.netto>100&&c.brutto>500){const d=c.netto-nettoModel(k,c.brutto);if(Math.abs(d)<c.brutto*0.25)L.push(d)}}
  const last=L.slice(-12).sort((a,b)=>a-b),n=last.length,off=n?(n%2?last[(n-1)/2]:(last[n/2-1]+last[n/2])/2):0;return CC._nr={off,n}}
@@ -428,7 +432,7 @@ const wName=(key,def)=>{const n=(st().wNames||{})[key];return n&&String(n).trim(
 
 /* Brutto eines einzelnen Tages (errechnet) */
 function dayPay(k,dd,e){const t=TY[e.t];if(!t)return 0;const R=RT(k),c=cov()[k+'-'+pad(+dd)]||0,sw=num(e.sw);
- return (t.pay?num(e.h):0)*R.rate+c*R.rate+(sw-c)*R.sw+(e.t==='urlaub'?(e.u?num(e.u):1)*R.vac:0)}
+ return (t.pay?num(e.h):0)*R.rate+c*R.rate+(sw-c)*R.sw+(e.t==='urlaub'?(e.u?num(e.u):1)*R.vac:0)+(e.f?(e.f===true?st().fahrt:num(e.f)):0)}
 /* Brutto vom 1.1. bis einschließlich Tag cd im Monat cm */
 function cumTo(y,cm,cd){let s=0;for(let i=0;i<cm;i++)s+=calc(mk(y,i)).brutto;
  const k=mk(y,cm),m=S.months[k];if(!m)return s;const dim=new Date(y,cm+1,0).getDate(),last=Math.min(cd,dim);
@@ -518,10 +522,10 @@ ${c.ub?` <div class="row"><span>Unbezahlt ${nf(c.ub)} h</span><b class="num">0,0
 ${c.swCov?` <div class="row"><span>Schlechtwetter über Überstunden ${nf(c.swCov)} h × ${nf(s.rate)} €</span><b class="num">${eur(c.swCov*s.rate)}</b></div>`:''}
  <div class="row"><span>Schlechtwetter ${nf(c.swH)} h × ${nf(s.sw)} €</span><b class="num">${eur(c.swE)}</b></div>
  ${c.ex?`<div class="row"><span>Sonderzahlungen</span><b class="num">${eur(c.ex)}</b></div>`:''}
+ ${c.fahrt?`<div class="row"><span>Fahrgeld ${c.fDays} Tage (steuerfrei)</span><b class="num">${eur(c.fahrt)}</b></div>`:''}
  <div class="row t"><span>Brutto errechnet</span><span class="num">${eur(c.bruttoCalc)}</span></div>
  ${c.real==null&&c.bruttoEst!=null&&Math.abs(c.bruttoEst-c.bruttoCalc)>=1?`<div class="row"><span>Erwartet laut deinen Abrechnungen</span><b class="num">≈ ${eur(c.bruttoEst)}</b></div>`:''}
  <div class="row"><span>VWL</span><span class="num">${eur(c.vwl)}</span></div>
- <div class="row"><span>Fahrgeld (${c.fDays} Tage)</span><span class="num">${eur(c.fahrt)}</span></div>
  <div class="tools"><button class="pill" id="rtBtn">Sätze &amp; Stunden ${MON[curM]}: ${nf(s.rate)} €/h · ${s.hours.slice(1,6).map(nf).join('/')} h</button></div>
  <div class="two" style="margin-top:4px"><label class="fld">Brutto laut Abrechnung<input id="brIn" inputmode="decimal" placeholder="${nf(+c.bruttoCalc.toFixed(2))}" value="${c.real==null?'':esc(String(c.real).replace('.',','))}"></label>
  <label class="fld">Netto laut Abrechnung<input id="netIn" inputmode="decimal" placeholder="≈ ${c.brutto?nf(Math.round(nettoGuess(k))):'z. B. 3448'}" value="${m.netto==null?'':esc(String(m.netto).replace('.',','))}"></label></div>
@@ -866,9 +870,9 @@ function deOf(y){const o=RN().de[y];if(num(o)>0)return{v:num(o),src:'eigen'};if(
  if(y>last)return{v:Math.round(DE_TAB[last]*Math.pow(1.04,y-last)),src:'geschätzt'};return{v:Math.round(DE_TAB[first]/Math.pow(1.04,first-y)),src:'geschätzt'}}
 function rwNow(){const o=num(RN().rw);if(o>0)return{v:o,src:'eigen'};const ty=+TODAY.slice(0,4),tm=+TODAY.slice(5,7),ks=Object.keys(RW_TAB).map(Number).filter(y=>y<ty||(y===ty&&tm>=7));
  const y=ks.length?Math.max(...ks):Math.min(...Object.keys(RW_TAB).map(Number));return{v:RW_TAB[y],src:'seit 1.7.'+y}}
-/* rentenversicherungspflichtiges Entgelt eines Jahres: Brutto ohne steuerfreies Schlechtwettergeld + 80 % des ausgefallenen Lohns (Saison-KuG) */
+/* rentenversicherungspflichtiges Entgelt eines Jahres: Brutto ohne Fahrgeld und steuerfreies Schlechtwettergeld + 80 % des ausgefallenen Lohns (Saison-KuG) */
 function rvEntgelt(y){const Y=calcY(y),f=LB().f;let e=0;
- Y.months.forEach((c,i)=>{const k=mk(y,i),kug=Math.max(0,c.swH-c.swCov);e+=Math.max(0,c.brutto-Math.min(c.brutto,c.swE*f))+0.8*kug*RT(k).rate});
+ Y.months.forEach((c,i)=>{const k=mk(y,i),kug=Math.max(0,c.swH-c.swCov);e+=Math.max(0,c.brutto-Math.min(c.brutto,c.swE*f+c.fahrt))+0.8*kug*RT(k).rate});
  const cap=(BBG_RV[y]||BBG_RV[2027]*Math.pow(1.04,Math.max(0,y-2027)))*12;return Math.min(e,cap)}
 function rentePts(){const r=RN(),ty=+TODAY.slice(0,4),ys=years().filter(y=>y<=ty).sort((a,b)=>a-b),from=r.startY!=null&&r.start!=null?+r.startY+1:Math.min(...ys);
  const rows=[];let sum=r.start!=null&&r.startY!=null?num(r.start):0;
@@ -948,7 +952,7 @@ function renteSheet(){const R0=renteCalc(),r=RN(),N=R0.net;
   <div class="two"><label class="fld">Depotwert heute (€)<input data-etf="wert" inputmode="decimal" placeholder="z. B. 10.483" value="${v(e.wert)}"></label>
   <label class="fld">davon Gewinn (€)<input data-etf="gewinn" inputmode="decimal" value="${v(e.gewinn)}"></label></div>
   <div class="two"><label class="fld">Sparrate im Monat (€)<input data-etf="rate" inputmode="decimal" placeholder="${own?Math.round(own.rate):''}" value="${v(e.rate)}"></label>
-  <label class="fld">Spare seit (Monat)<input data-etf="start" type="month" value="${esc(e.start||'')}"></label></div>
+  <div class="fld">Spare seit<div class="mmyy"><select data-etf="startM" aria-label="Monat"><option value="">Monat</option>${MON.map((n,i)=>`<option value="${pad(i+1)}"${e.start&&+e.start.slice(5,7)===i+1?' selected':''}>${n.slice(0,3)}</option>`).join('')}</select><select data-etf="startY" aria-label="Jahr"><option value="">Jahr</option>${Array.from({length:+TODAY.slice(0,4)-1999},(_,i)=>+TODAY.slice(0,4)-i).map(y=>`<option${e.start&&+e.start.slice(0,4)===y?' selected':''}>${y}</option>`).join('')}</select></div></div></div>
   <div class="two"><label class="fld">Rendite pro Jahr (%)<input data-etf="rend" inputmode="decimal" value="${v(e.rend)}"></label>
   <label class="fld">TER (%)<input data-etf="ter" inputmode="decimal" value="${v(e.ter)}"></label></div>
   <div class="two"><label class="fld">Inflation pro Jahr (%)<input data-etf="infl" inputmode="decimal" value="${v(e.infl)}"></label>
@@ -962,7 +966,7 @@ function renteSheet(){const R0=renteCalc(),r=RN(),N=R0.net;
  sh.onchange=e=>{const t=e.target,R2=st().rente={...RN()};
   if(t.id==='rnB'){const v=parseInt(t.value,10);R2.birth=v>1930&&v<2015?v:null}
   if(t.id==='rnW'){const v=num(t.value);R2.rw=v>0?v:null}
-  if(t.dataset.etf){const E2=st().etf={...ETF()},k=t.dataset.etf;if(k==='verh')E2.verh=t.checked;else if(k==='start')E2.start=t.value||null;else if(t.value.trim()==='')delete E2[k];else E2[k]=num(t.value)}
+  if(t.dataset.etf){const E2=st().etf={...ETF()},k=t.dataset.etf;if(k==='verh')E2.verh=t.checked;else if(k==='startM'||k==='startY'){const mm=sh.querySelector('[data-etf=startM]').value,yy=sh.querySelector('[data-etf=startY]').value;E2.start=mm&&yy?yy+'-'+mm:null}else if(t.value.trim()==='')delete E2[k];else E2[k]=num(t.value)}
   saveSettings();render();softRefresh(renteSheet)};
  sh.onclick=e=>{const b=e.target.closest('button');if(b&&b.id==='rnP')rentePtsSheet()};
 }
@@ -1083,7 +1087,7 @@ function vmaSheet(){
 }
 /* ---------- Steuer-Schätzung (Grundtarif 2026, Steuerklasse 1/4) ---------- */
 function estTax(x,y){return estTaxY(x,y||2026)}
-function taxRaw(y){const T=TX(),Y=calcY(y),V=vma(y),f=LB().f,swFree=Y.months.reduce((a,c)=>a+Math.min(c.brutto,c.swE*f),0),G=Math.max(0,Y.brutto-swFree);  /* Schlechtwettergeld ist steuerfrei */
+function taxRaw(y){const T=TX(),Y=calcY(y),V=vma(y),f=LB().f,swFree=Y.months.reduce((a,c)=>a+Math.min(c.brutto,c.swE*f+c.fahrt),0),G=Math.max(0,Y.brutto-swFree);  /* Schlechtwettergeld ist steuerfrei */
  const vors=G*0.2,base=G-1230-36-vors;                       // so rechnet der Lohnsteuerabzug ungefähr
  const wk=V.eur+num(T.wk),wkExtra=Math.max(0,wk-1230);
  const kitaCost=num(T.kita)*num(T.kitaM),kita=Math.min(kitaCost*0.8,4800*Math.max(1,num(T.kids)));
@@ -1107,7 +1111,7 @@ function taxSheet(){
   :`<p>Voraussichtliche Erstattung: <b class="num" style="font-size:20px;color:${E.refund>=0?'#14a37f':'#ff5c8a'}">${E.refund<0?'−':''}${eur(Math.abs(E.refund))}</b></p>${E.calib.n?`<p>Darin: Grundschätzung ${eur(E.raw)} ${sg(E.calib.off)} Korrektur aus deinen Bescheiden (${E.calib.list.map(x=>x.y).join(', ')}).</p>`:'<p>Trag unten ein, was du für ein früheres Jahr wirklich zurückbekommen hast – dann wird die Schätzung genauer.</p>'}`;
  open(`<h3>Steuer ${y}</h3>${head}
  <div class="sum" style="margin:12px 0">
-  ${E.swFree?row('Schlechtwettergeld (steuerfrei)','− '+eur(E.swFree)):''}${row(E.swFree?'Steuerpflichtiges Brutto':'Jahresbrutto',eur(E.G))}
+  ${E.swFree?row('Schlechtwetter- und Fahrgeld (steuerfrei)','− '+eur(E.swFree)):''}${row(E.swFree?'Steuerpflichtiges Brutto':'Jahresbrutto',eur(E.G))}
   ${row(`Verpflegungsmehraufwand (${E.V.n} Tage × ${nf(T.vma)} €)`,eur(E.V.eur))}
   ${num(T.wk)?row('Weitere Werbungskosten',eur(num(T.wk))):''}
   ${row('Werbungskosten über der Pauschale (1.230 €)',eur(E.wkExtra))}
