@@ -85,7 +85,9 @@ body.priv .bar i{width:100%!important;opacity:.25}
 .w{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;height:100px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:18px;text-align:left;position:relative;color:var(--ink);font:inherit}
 .w small{display:block;font-size:13px;line-height:1.3;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:16px}
 .w b{display:block;font-size:26px;font-weight:700;line-height:1.1;white-space:nowrap}
-.w .sub{display:block;font-style:normal;font-size:12.5px;color:var(--mute);margin-top:-6px;white-space:nowrap}
+.w .sub{display:block;font-style:normal;font-size:12px;line-height:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w b+.sub{margin-top:-4px}.w .sub+.sub{margin-top:-2px}
+.w:has(.sub+.sub) b{font-size:22px}
 .wedit{display:none;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--mute)}.wedit span{flex:1}.editing .wedit{display:flex}
 .editing .wid .w{animation:wig .28s ease-in-out infinite alternate;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}.editing .wid .w:nth-child(even){animation-delay:.14s}.wid .w.drag{animation:none;opacity:.55;outline:3px dashed var(--pink);outline-offset:2px}
 @keyframes wig{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
@@ -480,11 +482,11 @@ function renderWid(Y){
   {l:'Verpflegung',v:tg(vma(selY).n),e:'',id:'vma'},
   {l:'Steuer zurück',v:(()=>{const E=taxEst(selY),r=E.refund;return (E.actual!=null?'':'≈ ')+(r<0?'−':'')+eur0(Math.abs(r))})(),e:'',id:'steuer'},
   ...(()=>{try{const R0=renteCalc();return[{l:'Rentenpunkte',v:nf2(R0.P.sum),e:'',id:'rp'},
-   {l:'Rente / Monat',v:eur0(R0.startY?R0.projBr:R0.nowBr),sub:'netto ≈ '+eur0(R0.net.net),e:'',id:'rente'}]}catch(_){return[]}})()
+   {l:'Rente / Monat',v:eur0(R0.startY?R0.projBr:R0.nowBr),sub:'netto ≈ '+eur0(R0.net.net),sub2:(()=>{const E=etfCalc(R0.startY);return E?'+ ETF netto '+eur0(E.netM):''})(),e:'',id:'rente'}]}catch(_){return[]}})()
  ];
  const ord=st().wOrder||[],key=w=>w.id||w.f;W.forEach((w,i)=>w._i=i);W.sort((a,b)=>{const ia=ord.indexOf(key(a)),ib=ord.indexOf(key(b));return (ia<0?100+a._i:ia)-(ib<0?100+b._i:ib)});
  W.forEach(w=>WDEF[key(w)]=w.l);
- $('#wid').innerHTML=W.map(w=>`<button class="w" data-key="${key(w)}" ${w.id?`data-w="${w.id}"`:`data-f="${w.f}"`}><small>${esc(wName(key(w),w.l))}</small><b class="num">${esc(w.v)}</b>${w.sub?`<em class="sub num">${esc(w.sub)}</em>`:''}<span class="chev" aria-hidden="true">›</span></button>`).join('');
+ $('#wid').innerHTML=W.map(w=>`<button class="w" data-key="${key(w)}" ${w.id?`data-w="${w.id}"`:`data-f="${w.f}"`}><small>${esc(wName(key(w),w.l))}</small><b class="num">${esc(w.v)}</b>${w.sub?`<em class="sub num">${esc(w.sub)}</em>`:''}${w.sub2?`<em class="sub num">${esc(w.sub2)}</em>`:''}<span class="chev" aria-hidden="true">›</span></button>`).join('');
 }
 function renderMonth(){
  const k=mk(curY,curM),m=M(k),c=calc(k),s=RT(k);
@@ -876,6 +878,20 @@ function renteCalc(){const r=RN(),P=rentePts(),RW=rwNow(),ty=+TODAY.slice(0,4);
  const left=startY?Math.max(0,startY-ty-1):0,future=avg*left,total=P.sum+future;
  const nowBr=P.sum*RW.v,projBr=total*RW.v,yr=startY||ty;
  return{P,RW,birth,startY,avg,left,future,total,nowBr,projBr,net:renteNetto(startY?projBr:nowBr,yr),netNow:renteNetto(nowBr,yr)}}
+
+/* ---------- ETF-Zusatzrente: Hochrechnung bis Rentenbeginn, 4-%-Entnahme, Abgeltungsteuer, inflationsbereinigt ---------- */
+const ETF=()=>({wert:null,gewinn:null,start:null,rate:null,rend:8,ter:0.14,infl:2,entn:4,verh:false,...(st().etf||{})});
+function etfOwnRend(){const e=ETF(),W=num(e.wert),G=num(e.gewinn),C=W-G;if(!(W>0)||!(C>0)||!e.start)return null;
+ const [sy,sm]=String(e.start).split('-').map(Number),ty=+TODAY.slice(0,4),tm=+TODAY.slice(5,7),n=Math.max(1,(ty-sy)*12+(tm-sm));if(n<6)return null;
+ const P=C/n;let lo=-0.05,hi=0.08;for(let i=0;i<120;i++){const m=(lo+hi)/2,f=Math.abs(m)<1e-9?P*n:P*(Math.pow(1+m,n)-1)/m;if(f<W)lo=m;else hi=m}
+ return{pa:(Math.pow(1+(lo+hi)/2,12)-1)*100,months:n,rate:P}}
+function etfCalc(startY){const e=ETF(),W=num(e.wert),G=num(e.gewinn);if(!(W>0)||!startY)return null;
+ const own=etfOwnRend(),rate=e.rate!=null&&e.rate!==''?num(e.rate):(own?Math.round(own.rate):0),ty=+TODAY.slice(0,4),yrs=Math.max(0,startY-ty-1),M=yrs*12;
+ const g=Math.pow(1+(num(e.rend)-num(e.ter))/100,1/12)-1;
+ const Vn=W*Math.pow(1+g,M)+(Math.abs(g)<1e-9?rate*M:rate*(Math.pow(1+g,M)-1)/g),Cn=Math.max(0,W-G)+rate*M;
+ const realF=Math.pow(1+num(e.infl)/100,yrs),Wy=Vn*num(e.entn)/100,gs=Vn>0?Math.max(0,1-Cn/Vn):0,pausch=e.verh?2000:1000;
+ const taxable=Math.max(0,Wy*gs*0.7-pausch),taxRate=TX().kist?0.2782:0.26375,tax=taxable*taxRate;
+ return{rate,yrs,Vn,Cn,Vr:Vn/realF,Wy,gs,pausch,tax,taxRate,brM:Wy/12/realF,netM:(Wy-tax)/12/realF,realF}}
 function rentePtsSheet(){const R0=renteCalc(),r=RN(),P=R0.P,ty=+TODAY.slice(0,4);
  open(`<h3>Rentenpunkte</h3><p><b class="num" style="font-size:22px">${nf2(P.sum)}</b> Entgeltpunkte${P.base!=null?` · davon ${nf2(P.base)} laut Renteninformation (Stand Ende ${r.startY})`:''}</p>
  <p class="hint" style="font-size:14px">Einen Punkt gibt es für ein Jahr mit genau dem Durchschnittsverdienst aller Versicherten. Die App rechnet: dein rentenpflichtiges Brutto ÷ Durchschnittsentgelt des Jahres. Schlechtwetter zählt mit 80 % des ausgefallenen Lohns.</p>
@@ -907,7 +923,30 @@ function renteSheet(){const R0=renteCalc(),r=RN(),N=R0.net;
   <div class="row"><span>− Steuer (${nf(N.ant*100)} % steuerpflichtig)</span><span class="num">− ${eur(N.tax)}</span></div>
   <div class="row t"><span>Nettorente im Monat ≈</span><b class="num">${eur(N.net)}</b></div>
   ${R0.startY?`<div class="row"><span>Aus den Punkten bis heute</span><span class="num">${eur(R0.nowBr)} brutto</span></div>`:''}</div>
- <p class="hint" style="font-size:14px">In heutigem Geld gerechnet: Bis zur Rente steigen Rentenwert und Löhne weiter, die Kaufkraft bleibt ungefähr so. Ohne Betriebs- oder Privatrente. Eine Schätzung – verbindlich ist nur deine Renteninformation.</p>
+ <p class="hint" style="font-size:14px">In heutigem Geld gerechnet: Bis zur Rente steigen Rentenwert und Löhne weiter, die Kaufkraft bleibt ungefähr so. Eine Schätzung – verbindlich ist nur deine Renteninformation.</p>
+ ${(()=>{const e=ETF(),E=etfCalc(R0.startY),own=etfOwnRend(),v=x=>x==null||x===''?'':String(x).replace('.',',');
+  return `<p style="margin-top:20px"><b>Zusatzrente aus ETF</b></p>
+  ${E?`<div class="sum">
+   <div class="row"><span>Depot heute</span><span class="num">${eur(num(e.wert))}</span></div>
+   <div class="row"><span>+ ${eur0(E.rate)} im Monat × ${E.yrs} Jahre, ${nf(num(e.rend))} % − ${nf(num(e.ter))} % TER</span><span></span></div>
+   <div class="row"><span>Depot bei Rentenbeginn ${R0.startY}</span><span class="num">${eur0(E.Vn)}</span></div>
+   <div class="row"><span>in heutigem Geld (−${nf(num(e.infl))} % Inflation/Jahr)</span><b class="num">${eur0(E.Vr)}</b></div>
+   <div class="row"><span>${nf(num(e.entn))} % Entnahme im Monat</span><span class="num">${eur(E.brM)}</span></div>
+   <div class="row"><span>− Steuer (${nf(E.gs*100)} % davon Gewinn, 30 % Teilfreistellung, ${eur0(E.pausch)} Freibetrag)</span><span class="num">− ${eur(E.tax/12/E.realF)}</span></div>
+   <div class="row t"><span>ETF netto im Monat ≈</span><b class="num">${eur(E.netM)}</b></div>
+   <div class="row t" style="border-top:2px solid var(--ink)"><span>Gesamt netto im Monat ≈</span><b class="num">${eur(N.net+E.netM)}</b></div></div>
+   <p class="hint" style="font-size:14px">Alles in heutigem Geld. Steuer: Abgeltungsteuer mit Soli ${nf(E.taxRate*100)} % auf 70 % des Gewinnanteils (≈ ${nf(E.taxRate*70)} % effektiv). Die 4-%-Regel: Im ersten Rentenjahr 4 % des Depots entnehmen, danach jedes Jahr um die Inflation erhöhen.</p>`
+  :`<p class="hint" style="font-size:14px">${R0.startY?'Trag unten deinen Depotstand ein.':'Trag unten zuerst dein Geburtsjahr ein.'}</p>`}
+  <div class="two"><label class="fld">Depotwert heute (€)<input data-etf="wert" inputmode="decimal" placeholder="z. B. 10.483" value="${v(e.wert)}"></label>
+  <label class="fld">davon Gewinn (€)<input data-etf="gewinn" inputmode="decimal" value="${v(e.gewinn)}"></label></div>
+  <div class="two"><label class="fld">Sparrate im Monat (€)<input data-etf="rate" inputmode="decimal" placeholder="${own?Math.round(own.rate):''}" value="${v(e.rate)}"></label>
+  <label class="fld">Spare seit (Monat)<input data-etf="start" type="month" value="${esc(e.start||'')}"></label></div>
+  <div class="two"><label class="fld">Rendite pro Jahr (%)<input data-etf="rend" inputmode="decimal" value="${v(e.rend)}"></label>
+  <label class="fld">TER (%)<input data-etf="ter" inputmode="decimal" value="${v(e.ter)}"></label></div>
+  <div class="two"><label class="fld">Inflation pro Jahr (%)<input data-etf="infl" inputmode="decimal" value="${v(e.infl)}"></label>
+  <label class="fld">Entnahme pro Jahr (%)<input data-etf="entn" inputmode="decimal" value="${v(e.entn)}"></label></div>
+  <label class="tog">Verheiratet (Freibetrag 2.000 € statt 1.000 €)<input type="checkbox" data-etf="verh"${e.verh?' checked':''}></label>
+  <p class="hint">${own?`Deine bisherige Rendite: grob <b>${nf(own.pa)} % pro Jahr</b> (aus Gewinn und ${own.months} Monaten, bei gleichmäßigen Einzahlungen). `:''}Der Nasdaq-100 hat seit 1985 im Schnitt rund 14–15 % pro Jahr gebracht, mit Einbrüchen bis −80 %. Für die Planung sind 7–8 % vorsichtiger. Sparrate leer lassen = Durchschnitt deiner bisherigen Einzahlungen.</p>`})()}
  <div class="two"><label class="fld">Geburtsjahr<input id="rnB" inputmode="numeric" placeholder="z. B. 1990" value="${R0.birth||''}"></label>
  <label class="fld">Rentenwert (€ pro Punkt)<input id="rnW" inputmode="decimal" placeholder="${nf(rwNow().v)}" value="${num(r.rw)>0?String(r.rw).replace('.',','):''}"></label></div>
  <p class="hint">Rentenwert leer lassen = automatisch (steigt jedes Jahr zum 1. Juli, kommt mit App-Updates).</p>
@@ -915,6 +954,7 @@ function renteSheet(){const R0=renteCalc(),r=RN(),N=R0.net;
  sh.onchange=e=>{const t=e.target,R2=st().rente={...RN()};
   if(t.id==='rnB'){const v=parseInt(t.value,10);R2.birth=v>1930&&v<2015?v:null}
   if(t.id==='rnW'){const v=num(t.value);R2.rw=v>0?v:null}
+  if(t.dataset.etf){const E2=st().etf={...ETF()},k=t.dataset.etf;if(k==='verh')E2.verh=t.checked;else if(k==='start')E2.start=t.value||null;else if(t.value.trim()==='')delete E2[k];else E2[k]=num(t.value)}
   saveSettings();render();renteSheet()};
  sh.onclick=e=>{const b=e.target.closest('button');if(b&&b.id==='rnP')rentePtsSheet()};
 }
