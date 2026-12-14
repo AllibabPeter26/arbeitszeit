@@ -221,6 +221,7 @@ const TY={
  werk:{l:'Werkstatt',c:'#3d5a73',pay:1},
  urlaub:{l:'Urlaub',c:'#14a37f'},
  unbez:{l:'Unbezahlt',c:'#5b6770'},
+ sonder:{l:'Sonderurlaub',c:'#0e9f9f',pay:1},
  sw:{l:'Schlechtwetter',c:'#7a5af5'},
  feiertag:{l:'Feiertag',c:'#e08a00',pay:1},
  ueber:{l:'Überstunden frei',c:'#0a2540',pay:1},
@@ -284,6 +285,7 @@ function calcRaw(k){
   if(d.t==='unbez'){r.ub+=num(d.h);r.ubD++}
   if(d.t==='krank'){r.kr++;r.krH+=num(d.h)}
   if(d.t==='kind')r.kk++;
+  if(d.t==='sonder')r.so=(r.so||0)+1;
   const w=werk(d);if(w){r.ws+=w;r.wsD++}
   if(d.f){r.fDays++;r.fahrt+=d.f===true?s.fahrt:num(d.f)}
   r.konto+=num(d.k);
@@ -302,7 +304,7 @@ function calcRaw(k){
 function calcY(y){
  const t={hw:0,swCov:0,brutto:0,netto:0,nM:0,h:0,swH:0,u:0,ex:0,fahrt:0,fDays:0,vwl:0,konto:0,kr:0,kk:0,krH:0,ws:0,wsD:0,ub:0,ubD:0,months:[]};
  for(let i=0;i<12;i++){const c=calc(mk(y,i));t.months.push(c);
-  t.brutto+=c.brutto;t.h+=c.h;t.swH+=c.swH;t.swCov+=c.swCov;t.hw+=c.hw;t.u+=c.u;t.ex+=c.ex;t.fahrt+=c.fahrt;t.fDays+=c.fDays;t.vwl+=c.vwl;t.konto+=c.konto;t.kr+=c.kr;t.ws+=c.ws;t.wsD+=c.wsD;t.kk+=c.kk;t.krH+=c.krH;t.ub+=c.ub;t.ubD+=c.ubD;
+  t.brutto+=c.brutto;t.h+=c.h;t.swH+=c.swH;t.swCov+=c.swCov;t.hw+=c.hw;t.u+=c.u;t.ex+=c.ex;t.fahrt+=c.fahrt;t.fDays+=c.fDays;t.vwl+=c.vwl;t.konto+=c.konto;t.kr+=c.kr;t.so=(t.so||0)+(c.so||0);t.ws+=c.ws;t.wsD+=c.wsD;t.kk+=c.kk;t.krH+=c.krH;t.ub+=c.ub;t.ubD+=c.ubD;
   if(c.netto!=null){t.netto+=c.netto;t.nM++}}
  return t;
 }
@@ -495,7 +497,7 @@ function renderMonth(){
   const today=dt.toDateString()===now.toDateString();
   let mid,right='';
   if(d){const t=TY[d.t]||TY.frei;
-   const sub=[];if(num(d.sw)){const c0=CVm[k+'-'+pad(i)]||0;sub.push(nf(d.sw)+' h SW'+(c0?' ('+nf(c0)+' h vom Konto)':''))}if(d.f)sub.push('Fahrt'+(d.f===true?'':' '+nf(d.f)+' €'));if(d.t!=='werk'&&werk(d)&&String(d.ort||'').trim().toLowerCase()!=='werkstatt')sub.push(nf(werk(d))+' h Werkstatt');if(num(d.k))sub.push((num(d.k)>0?'+':'')+nf(d.k)+' h Konto');if(d.t==='urlaub'&&num(d.ub))sub.push('+ '+nf(d.ub)+' h unbezahlt');if(d.n)sub.push(d.n);
+   const sub=[];if(num(d.sw)){const c0=CVm[k+'-'+pad(i)]||0;sub.push(nf(d.sw)+' h SW'+(c0?' ('+nf(c0)+' h vom Konto)':''))}if(d.f)sub.push('Fahrt'+(d.f===true?'':' '+nf(d.f)+' €'));if(d.t!=='werk'&&werk(d)&&String(d.ort||'').trim().toLowerCase()!=='werkstatt')sub.push(nf(werk(d))+' h Werkstatt');if(num(d.k))sub.push((num(d.k)>0?'+':'')+nf(d.k)+' h Konto');if(d.t==='urlaub'&&num(d.ub))sub.push('+ '+nf(d.ub)+' h unbezahlt');if(d.t==='sonder')sub.push(d.g||'Hochzeit');if(d.n)sub.push(d.n);
    mid=`<b><span class="tag" style="background:${t.c}">${t.l}</span>${esc(ortOf(k,i,d))}</b><small>${esc(sub.join(' · '))}</small>`;
    const dc=(CVm[k+'-'+pad(i)]||0),dsw=num(d.sw),dEur=(t.pay?num(d.h):0)*s.rate+dc*s.rate+(dsw-dc)*s.sw;
    if(t.pay&&num(d.h))right=`${nf(d.h)} h<small>${eur0(dEur)}</small>`;
@@ -543,7 +545,8 @@ ov.addEventListener('click',e=>{if(e.target===ov&&Date.now()-(ov._t||0)>450)clos
 sh.addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(!b)return;for(const x of b.parentNode.querySelectorAll('[data-sg]'))x.setAttribute('aria-pressed',String(x===b))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
 
-const showFfor=t=>!!(TY[t]&&TY[t].pay)&&t!=='werk';
+const showFfor=t=>!!(TY[t]&&TY[t].pay)&&t!=='werk'&&t!=='sonder';
+const SOGR=['Hochzeit','Geburt eigenes Kind','Todesfall in der Familie','Umzug','Sonstiges'];
 function editDay(day){
  if(!ready){toast('Daten werden noch geladen …');return}
  const k=mk(curY,curM),m=M(k),dt=new Date(curY,curM,day),wd=dt.getDay(),s=st();
@@ -555,7 +558,7 @@ function editDay(day){
  const fAmt=()=>d.f===true||!d.f?s.fahrt:num(d.f);
  const os=orts().slice(0,8);
  let draw=()=>{
-  const t=d.t,showH=TY[t].pay||t==='unbez',showOrt=t==='arbeit'||t==='sw'||t==='krank'||t==='kind',showSw=t==='arbeit'||t==='sw'||t==='krank',showF=!!TY[t].pay&&t!=='werk',showK=t==='arbeit'||t==='werk'||t==='sw'||t==='frei',showW=t==='arbeit'||t==='frei';
+  const t=d.t,showH=TY[t].pay||t==='unbez',showOrt=t==='arbeit'||t==='sw'||t==='krank'||t==='kind',showSw=t==='arbeit'||t==='sw'||t==='krank',showF=!!TY[t].pay&&t!=='werk'&&t!=='sonder',showK=t==='arbeit'||t==='werk'||t==='sw'||t==='frei',showW=t==='arbeit'||t==='frei';
   open(`<h3>${WDL[wd]}, ${day}. ${MON[curM]}</h3><p>${old?'Eintrag bearbeiten':'Neuer Eintrag'}</p>
   <div class="types">${Object.entries(TY).map(([id,x])=>`<button data-t="${id}" aria-pressed="${t===id}" style="${t===id?'background:'+x.c:''}">${x.l}</button>`).join('')}</div>
   ${showOrt?`<label class="fld">Baustelle / Ort<input id="fOrt" list="ortList" value="${esc(d.ort)}" autocomplete="off"></label>
@@ -574,12 +577,14 @@ function editDay(day){
   ${showK?`<div class="fld">Stundenkonto (Plus- oder Minusstunden)${pmH('fK',d.k)}<div id="kAutoInfo"></div></div>`:''}
   ${t==='kind'?`<label class="fld">Betrag (€) – Kinderkrankengeld<input id="fAmt" inputmode="decimal" placeholder="z. B. 95" value="${d.amt?String(d.amt).replace('.',','):''}"></label>`:''}
   ${t==='ueber'?`<p class="hint">Die Stunden werden bezahlt und vom Stundenkonto abgezogen.</p>`:''}
+  ${t==='sonder'?`<label class="fld">Anlass<select id="fG">${SOGR.map(g=>`<option${(d.g||'Hochzeit')===g?' selected':''}>${g}</option>`).join('')}</select></label><p class="hint">Bezahlte Freistellung: wird wie ein normaler Arbeitstag bezahlt und zählt <b>nicht</b> vom Urlaub ab.</p>`:''}
   <label class="fld">Notiz<input id="fN" value="${esc(d.n||'')}"></label>
   <div class="act">${old?'<button class="del" id="dDel">Löschen</button>':''}<button class="ok" id="dOk">Speichern</button></div>`);
  };
  const grab=()=>{const g=id=>sh.querySelector(id);
   if(g('#fOrt'))d.ort=g('#fOrt').value.trim();
   if(g('#fH'))d.h=num(g('#fH').value);
+  if(g('#fG'))d.g=g('#fG').value;
   if(g('#fSw'))d.sw=num(g('#fSw').value)||'';
   if(g('#fF')){const a=num(g('#fFa').value);d.f=g('#fF').checked?(a&&a!==s.fahrt?a:true):false}
   if(g('#fK'))d.k=pmV('fK')||'';
@@ -604,7 +609,7 @@ function editDay(day){
   let c=0,bal=null;if(v){bal=kontoRun(kontoAdjs(),null,date).before;c=Math.min(v,bal)}
   const rest=v-c,row=(a,b,col)=>`<div class="row"><span${col?` style="color:${col}"`:''}>${a}</span><b class="num">${b}</b></div>`;
   el.innerHTML=`<div class="sum" style="margin:8px 0 0;padding:10px 14px">
-   ${hh?row(`Gearbeitet ${nf(hh)} h × ${nf(R.rate)} €`,eu(hh*R.rate)):''}
+   ${hh?row(`${({sonder:'Sonderurlaub',feiertag:'Feiertag',krank:'Lohnfortzahlung',ueber:'Überstunden frei'})[d.t]||'Gearbeitet'} ${nf(hh)} h × ${nf(R.rate)} €`,eu(hh*R.rate)):''}
    ${c?row(`Schlechtwetter ${nf(c)} h vom Konto × ${nf(R.rate)} €`,eu(c*R.rate),'#14a37f'):''}
    ${rest?row(`Schlechtwetter ${nf(rest)} h × ${nf(R.sw)} €${bal!==null&&bal<=0?' (keine Überstunden)':''}`,eu(rest*R.sw),'#7a5af5'):''}
    <div class="row t" style="font-size:16px"><span>Tag gesamt</span><span class="num">${eu(hh*R.rate+c*R.rate+rest*R.sw)}</span></div></div>`;
@@ -626,12 +631,13 @@ function editDay(day){
   if(b.dataset.o!=null){sh.querySelector('#fOrt').value=b.dataset.o;return}
   if(b.dataset.st){const inp=sh.querySelector({h:'#fH',sw:'#fSw',w:'#fW',ub:'#fUb'}[b.dataset.st]);inp.value=String(Math.max(0,num(inp.value)+num(b.dataset.v))).replace('.',',');if(b.dataset.st==='sw'){swAuto=false;swTouched=true}if(b.dataset.st==='h'&&!swTouched&&!swAuto){const fs=sh.querySelector('#fSw');if(fs&&!num(fs.value))swAuto=true}swToK();return}
   if(b.id==='dOk'){grab();
-   if(d.t==='urlaub'){const av=vacAvail(k,day),need=d.u?num(d.u):1;if(need>av+1e-9){let er=sh.querySelector('#dErr');if(!er){er=document.createElement('p');er.id='dErr';er.style.cssText='color:#ff5c8a;font-weight:700;margin-top:12px';sh.querySelector('.act').before(er)}er.innerHTML=(av>0?`Nur ${nf(av)} Tage aufgebaut – das reicht nicht für ${nf(need)} Tag.`:'Noch kein Urlaub aufgebaut für diesen Tag.')+`<span class="tools" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px">${av>=0.5&&need>0.5?'<button class="pill" id="uHalf">½ Urlaub + Rest unbezahlt</button>':''}<button class="pill" id="uUnb">Ganzer Tag unbezahlt</button></span>`;return}}
+   if(d.t==='urlaub'){const av=vacAvail(k,day),need=d.u?num(d.u):1;if(need>av+1e-9){let er=sh.querySelector('#dErr');if(!er){er=document.createElement('p');er.id='dErr';er.style.cssText='color:#ff5c8a;font-weight:700;margin-top:12px';sh.querySelector('.act').before(er)}er.innerHTML=(av>0?`Nur ${nf(av)} Tage aufgebaut – das reicht nicht für ${nf(need)} Tag.`:'Noch kein Urlaub aufgebaut für diesen Tag.')+`<span class="tools" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px">${av>=0.5&&need>0.5?'<button class="pill" id="uHalf">½ Urlaub + Rest unbezahlt</button>':''}<button class="pill" id="uSon">Sonderurlaub (z. B. Hochzeit)</button><button class="pill" id="uUnb">Ganzer Tag unbezahlt</button></span>`;return}}
    const c={t:d.t};
    if(d.ort&&(d.t==='arbeit'||d.t==='sw'||d.t==='krank'||d.t==='kind'))c.ort=d.ort;
    if(TY[d.t].pay)c.h=num(d.h);
    if((d.t==='arbeit'||d.t==='sw'||d.t==='krank')&&num(d.sw))c.sw=num(d.sw);
-   if(TY[d.t].pay&&d.t!=='werk'&&d.f)c.f=d.f;
+   if(TY[d.t].pay&&d.t!=='werk'&&d.t!=='sonder'&&d.f)c.f=d.f;
+   if(d.t==='sonder')c.g=d.g||'Hochzeit';
    if((d.t==='arbeit'||d.t==='werk'||d.t==='sw'||d.t==='frei')&&num(d.k))c.k=num(d.k);
    if(d.t==='urlaub'){c.u=d.u||1;if(c.u==0.5&&num(d.ub))c.ub=num(d.ub)}
    if(d.t==='unbez')c.h=num(d.h);
@@ -646,6 +652,7 @@ function editDay(day){
   if(b.id==='dDel'){delete m.days[day];save(k);close();render()}
   if(b.id==='uHalf'){grab();d.u=0.5;d.ub=(HR[wd]||8)/2;draw();return}
   if(b.id==='uUnb'){grab();d.t='unbez';d.h=HR[wd]||8;draw();return}
+  if(b.id==='uSon'){grab();d.t='sonder';d.h=HR[wd]||8;d.g=d.g||'Hochzeit';d.f=false;draw();return}
  };
 }
 
@@ -976,6 +983,8 @@ function urlaubSheet(){
   ${row(`${V.months} Monate × ${nf(V.mon)} Tage`,nf(V.own-V.adj)+' Tage')}${V.adjs.map(a=>row('Korrektur am '+(+a.date.slice(8))+'. '+MON[+a.date.slice(5,7)-1].slice(0,3)+' (Stand '+nf(a.set)+')',(a.delta>=0?'+':'−')+nf(Math.abs(a.delta))+' Tage')).join('')}${row('davon verbraucht',nf(V.fromOwn)+' Tage')}${row('übrig',nf(V.ownLeft)+' Tage')}
  </div>
  ${abr&&y===ty?`<div class="sum" style="margin:0 0 12px">${row('Stand Ende '+MON[tm-2]+' (wie auf der Abrechnung)',nf(vacAt(y,abr))+' Tage')}${row('+ '+MON[tm-1]+' schon gutgeschrieben',nf(V.mon)+' Tage')}</div>`:''}
+${(()=>{const L=[];for(let i=0;i<12;i++){const m=S.months[mk(y,i)];if(!m)continue;for(const [d,e] of Object.entries(m.days||{}))if(e.t==='sonder')L.push({i,d:+d,g:e.g||'Hochzeit'})}
+  L.sort((a,b)=>a.i-b.i||a.d-b.d);return L.length?`<p style="margin-top:6px">Sonderurlaub ${y} · ${L.length} ${L.length===1?'Tag':'Tage'} <span class="hint">(zählt nicht vom Urlaub ab)</span></p><ul class="ml">${L.map(x=>`<li><div><b>${x.d}. ${MON[x.i]}</b><small>${esc(x.g)}</small></div><div></div><div class="r"></div></li>`).join('')}</ul>`:''})()}
  <p class="hint">Jeden Monat kommen ${nf(V.mon)} Tage dazu. Du kannst nur Urlaub nehmen, der schon aufgebaut ist. Resturlaub aus dem Vorjahr wird zuerst verbraucht und verfällt am Jahresende; ins nächste Jahr geht nur der Rest aus dem eigenen Jahr.</p>
  <p style="margin-top:16px">Urlaubstage</p>
  <ul class="ml">${L.length?L.map(x=>`<li><button data-gm="${x.i}" data-gy="${y}"><div><b>${WD[new Date(y,x.i,x.d).getDay()]}, ${x.d}. ${MON[x.i]}</b><small>${esc([x.pl?'geplant':'',x.n||''].filter(Boolean).join(' · '))}</small></div><div></div><div class="r num">${x.u==0.5?'½ Tag':'1 Tag'}</div></button></li>`).join(''):'<li>Noch kein Urlaub eingetragen.</li>'}</ul>
