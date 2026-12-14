@@ -481,8 +481,8 @@ function renderWid(Y){
   {l:'VWL',v:eur(Y.vwl),e:'',id:'vwl'},
   {l:'Verpflegung',v:tg(vma(selY).n),e:'',id:'vma'},
   {l:'Steuer zurück',v:(()=>{const E=taxEst(selY),r=E.refund;return (E.actual!=null?'':'≈ ')+(r<0?'−':'')+eur0(Math.abs(r))})(),e:'',id:'steuer'},
-  ...(()=>{try{const R0=renteCalc();return[{l:'Rentenpunkte',v:nf2(R0.P.sum),e:'',id:'rp'},
-   {l:'Rente / Monat',v:eur0(R0.startY?R0.projBr:R0.nowBr),sub:'netto ≈ '+eur0(R0.net.net),sub2:(()=>{const E=etfCalc(R0.startY);return E?'+ ETF netto '+eur0(E.netM):''})(),e:'',id:'rente'}]}catch(_){return[]}})()
+  ...(()=>{try{const R0=renteCalc(),br=R0.startY?R0.projBr:R0.nowBr,E=etfCalc(R0.startY);return[{l:'Rentenpunkte',v:nf2(R0.P.sum),sub:'Rente brutto ≈ '+eur0(br),e:'',id:'rp'},
+   {l:'Rente netto / Monat',v:eur0(R0.net.net),sub:E?'+ ETF netto '+eur0(E.netM):(R0.startY?'ETF: Depot eintragen':'Geburtsjahr eintragen'),sub2:E?'= gesamt '+eur0(R0.net.net+E.netM):'',e:'',id:'rente'}]}catch(_){return[]}})()
  ];
  const ord=st().wOrder||[],key=w=>w.id||w.f;W.forEach((w,i)=>w._i=i);W.sort((a,b)=>{const ia=ord.indexOf(key(a)),ib=ord.indexOf(key(b));return (ia<0?100+a._i:ia)-(ib<0?100+b._i:ib)});
  W.forEach(w=>WDEF[key(w)]=w.l);
@@ -535,7 +535,15 @@ ${c.swCov?` <div class="row"><span>Schlechtwetter über Überstunden ${nf(c.swCo
 /* ---------- Sheets ---------- */
 const ov=$('#ov'),sh=$('#sh');
 function open(html){ov._t=Date.now();sh.onchange=null;sh.oninput=null;sh.innerHTML='<button class="grab" id="grab" aria-label="Schließen"></button>'+html;sh.style.transform='';sh.style.transition='';ov.classList.add('on');document.documentElement.classList.add('lock');sh.scrollTop=0;const f=sh.querySelector('[autofocus]');if(f)f.focus()}
-function close(){ov.classList.remove('on');document.documentElement.classList.remove('lock');sh.innerHTML='';sh.style.transform='';sh.style.transition='';sh.onclick=null;sh.onchange=null;sh.oninput=null}
+/* Blatt nach einer Eingabe neu aufbauen – aber erst, wenn kein Feld mehr aktiv ist (sonst springt der Fokus weg,
+   die Tastatur klappt zu oder ein Datums-Auswahlrad wird mitten in der Eingabe zerstört). Scrollposition bleibt. */
+let pendRef=null;
+function softRefresh(fn){pendRef=fn;setTimeout(tryRefresh,0)}
+function tryRefresh(){if(!pendRef||!ov.classList.contains('on'))return;const a=document.activeElement;
+ if(a&&sh.contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&a.type!=='checkbox')return;
+ const f=pendRef;pendRef=null;const top=sh.scrollTop;try{f()}catch(e){console.error(e)}sh.scrollTop=top}
+sh.addEventListener('focusout',()=>setTimeout(tryRefresh,60));
+function close(){pendRef=null;ov.classList.remove('on');document.documentElement.classList.remove('lock');sh.innerHTML='';sh.style.transform='';sh.style.transition='';sh.onclick=null;sh.onchange=null;sh.oninput=null}
 sh.addEventListener('click',e=>{if(e.target.id==='grab'){e.stopImmediatePropagation();close()}},true);
 /* nach unten wischen schließt */
 let ty=null,dy=0;
@@ -908,7 +916,7 @@ function rentePtsSheet(){const R0=renteCalc(),r=RN(),P=R0.P,ty=+TODAY.slice(0,4)
   if(t.id==='rpS'){R2.start=t.value.trim()===''?null:num(t.value);if(R2.start!=null&&R2.startY==null)R2.startY=ty-1}
   if(t.id==='rpY'){const v=parseInt(t.value,10);R2.startY=v>1950&&v<=ty?v:null}
   if(t.dataset.de){const y=t.dataset.de,v=num(t.value);if(!v||v===DE_TAB[y])delete R2.de[y];else R2.de[y]=v}
-  saveSettings();render();rentePtsSheet()};
+  saveSettings();render();softRefresh(rentePtsSheet)};
 }
 function renteSheet(){const R0=renteCalc(),r=RN(),N=R0.net;
  open(`<h3>Voraussichtliche Rente</h3>
@@ -955,7 +963,7 @@ function renteSheet(){const R0=renteCalc(),r=RN(),N=R0.net;
   if(t.id==='rnB'){const v=parseInt(t.value,10);R2.birth=v>1930&&v<2015?v:null}
   if(t.id==='rnW'){const v=num(t.value);R2.rw=v>0?v:null}
   if(t.dataset.etf){const E2=st().etf={...ETF()},k=t.dataset.etf;if(k==='verh')E2.verh=t.checked;else if(k==='start')E2.start=t.value||null;else if(t.value.trim()==='')delete E2[k];else E2[k]=num(t.value)}
-  saveSettings();render();renteSheet()};
+  saveSettings();render();softRefresh(renteSheet)};
  sh.onclick=e=>{const b=e.target.closest('button');if(b&&b.id==='rnP')rentePtsSheet()};
 }
 function vwlSheet(){
@@ -964,7 +972,7 @@ function vwlSheet(){
  <p class="hint" style="font-size:14px">Vermögenswirksame Leistungen gibt es nur auf tatsächlich gearbeitete Stunden (Arbeit und Werkstatt) – nicht auf Urlaub, Feiertage, Krank oder Schlechtwetter. Sie kommen zusätzlich zum Stundenlohn und werden normal versteuert.</p>
  <ul class="ml">${per.map((c,i)=>c.vwl?`<li><button data-gm="${i}" data-gy="${y}"><div><b>${MON[i]}</b><small>${nf(c.hw)} h × ${nf(s.vwl)} €</small><div class="bt" style="width:${c.vwl/mx*100}%"></div></div><div></div><div class="r num"><b>${eur(c.vwl)}</b></div></button></li>`:'').join('')||'<li>Noch keine Stunden.</li>'}</ul>
  <label class="fld">VWL pro Stunde (€)<input id="vStd" inputmode="decimal" value="${String(s.vwl).replace('.',',')}"></label>`);
- sh.onchange=e=>{if(e.target.id==='vStd'){st().vwl=num(e.target.value);saveSettings();render();vwlSheet()}};
+ sh.onchange=e=>{if(e.target.id==='vStd'){st().vwl=num(e.target.value);saveSettings();render();softRefresh(vwlSheet)}};
  sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.gm){curY=+b.dataset.gy;curM=+b.dataset.gm;close();render();$('#month').scrollIntoView({behavior:'smooth'})}};
 }
 function werkSheet(){
@@ -1071,7 +1079,7 @@ function vmaSheet(){
  <div class="two"><label class="fld">Fahrzeit pro Tag (Std.)<input data-tx="travel" inputmode="decimal" value="${String(T.travel).replace('.',',')}"></label>
  <label class="fld">Pauschale pro Tag (€)<input data-tx="vma" inputmode="decimal" value="${String(T.vma).replace('.',',')}"></label></div>
  <p class="hint">Gezählt wird jeder Arbeitstag, an dem Arbeitszeit + Fahrzeit mehr als 8 Stunden ergibt (z. B. 8 h Arbeit + 1 h Fahrt = 9 h). Reine Werkstatt-Tage zählen nicht, weil die Werkstatt deine feste Arbeitsstätte ist.</p>`);
- sh.onchange=e=>{const i=e.target.closest('[data-tx]');if(!i)return;const s=st();s.tax={...TX(),[i.dataset.tx]:num(i.value)};saveSettings();render();vmaSheet()};
+ sh.onchange=e=>{const i=e.target.closest('[data-tx]');if(!i)return;const s=st();s.tax={...TX(),[i.dataset.tx]:num(i.value)};saveSettings();render();softRefresh(vmaSheet)};
 }
 /* ---------- Steuer-Schätzung (Grundtarif 2026, Steuerklasse 1/4) ---------- */
 function estTax(x,y){return estTaxY(x,y||2026)}
@@ -1122,7 +1130,7 @@ function taxSheet(){
  sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=st();
   if(b.id==='taSave'){const raw=sh.querySelector('#taAct').value.trim();const A={...taxAct()};if(raw==='')delete A[y];else A[y]=pmV('taAct');s.taxActual=A;saveSettings();render();taxSheet()}
   if(b.id==='taDel'){const A={...taxAct()};delete A[y];s.taxActual=A;saveSettings();render();taxSheet()}};
- sh.onchange=e=>{const i=e.target.closest('[data-tx]');if(!i)return;const f=i.dataset.tx,v=f==='kist'?i.value==='1':num(i.value);const s=st();s.tax={...TX(),[f]:v};saveSettings();render();taxSheet()};
+ sh.onchange=e=>{const i=e.target.closest('[data-tx]');if(!i)return;const f=i.dataset.tx,v=f==='kist'?i.value==='1':num(i.value);const s=st();s.tax={...TX(),[f]:v};saveSettings();render();softRefresh(taxSheet)};
 }
 function krankSheet(typ){
  const L=[];let sumH=0,sumE=0;
@@ -1199,7 +1207,12 @@ $('#sum').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(b.id==='addEx')addExtra();
  if(b.id==='rtBtn')rateSheet();
  if(b.dataset.xi!=null){const m=M(mk(curY,curM));m.extras.splice(+b.dataset.xi,1);save(mk(curY,curM));render()}});
-$('#sum').addEventListener('change',e=>{if(e.target.id==='brIn'){const k=mk(curY,curM),v=e.target.value.trim();M(k).bruttoReal=v===''?null:num(v);delete M(k).chk;save(k);render();return}if(e.target.id==='netIn'){const k=mk(curY,curM),v=e.target.value.trim();M(k).netto=v===''?null:num(v);save(k);render()}});
+/* Abrechnungs-Felder: erst neu zeichnen, wenn kein Feld mehr aktiv ist – sonst springt beim Wechsel Brutto → Netto die Tastatur weg */
+let sumPend=false;
+const sumRender=()=>{sumPend=true;setTimeout(trySum,0)};
+function trySum(){if(!sumPend)return;const a=document.activeElement;if(a&&$('#sum').contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;sumPend=false;render()}
+$('#sum').addEventListener('focusout',()=>setTimeout(trySum,60));
+$('#sum').addEventListener('change',e=>{if(e.target.id==='brIn'){const k=mk(curY,curM),v=e.target.value.trim();M(k).bruttoReal=v===''?null:num(v);delete M(k).chk;save(k);sumRender();return}if(e.target.id==='netIn'){const k=mk(curY,curM),v=e.target.value.trim();M(k).netto=v===''?null:num(v);save(k);sumRender()}});
 
 /* ---------- Speichern ---------- */
 const timers={};
@@ -1260,7 +1273,7 @@ async function sync(force){if(!syOn()||syBusy||!ready)return;syBusy=true;clearTi
   if(remoteSha&&remoteSha!==SY.sha){
    const txt=b64d(g.j.content);let info={},same=false;try{const o=JSON.parse(txt);info={at:o.savedAt,dev:o.device};same=JSON.stringify(o.data)===JSON.stringify(S)}catch(_){syMsg='Synchronisation: Datei auf GitHub ist beschädigt';return}
    if(same){SY.sha=remoteSha;SY.dirty=false;sySave();syLast=new Date();syMsg='';return}
-   if(ov.classList.contains('on')&&!force)return;   /* nicht mitten im Bearbeiten austauschen – später erneut */
+   if((ov.classList.contains('on')||(document.activeElement&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)))&&!force)return;   /* nicht mitten im Bearbeiten austauschen – später erneut */
    if(SY.dirty&&SY.sha){syMsg='';syConflict(txt,remoteSha,info);return}
    if(SY.dirty&&!SY.sha){syMsg='';syConflict(txt,remoteSha,info,true);return}
    syAdopt(txt);SY.sha=remoteSha;SY.dirty=false;sySave();syLast=new Date();syMsg='';
@@ -1318,7 +1331,9 @@ function doUndo(){const prev=undo.pop();if(!prev)return;const P=JSON.parse(prev)
 $('#undoBtn').onclick=doUndo;
 /* Beim Antippen eines Feldes den alten Wert markieren, damit die neue Eingabe ihn ersetzt */
 document.addEventListener('focusin',e=>{const i=e.target;if(i.tagName!=='INPUT'||i.type==='checkbox'||i.readOnly)return;
- const sel=()=>{try{i.setSelectionRange(0,i.value.length)}catch(_){try{i.select()}catch(__){}}};sel();setTimeout(sel,0);setTimeout(sel,60)});
+ const v0=i.value;if(!v0)return;
+ /* nur solange noch nichts getippt wurde – sonst würden schnell getippte Ziffern überschrieben */
+ const sel=()=>{if(document.activeElement!==i||i.value!==v0)return;try{i.setSelectionRange(0,i.value.length)}catch(_){try{i.select()}catch(__){}}};sel();setTimeout(sel,0);setTimeout(sel,60)});
 /* iOS: nach dem Schließen der Tastatur Layout sauber neu setzen, damit nichts verschoben hängen bleibt */
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)window.scrollTo(window.scrollX,window.scrollY)},80));
 
